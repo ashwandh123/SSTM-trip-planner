@@ -100,17 +100,54 @@ export function computeBalances(group) {
 
     // Split in paise so rounding never loses a paisa.
     const totalPaise = Math.round(amount * 100);
-    const basePaise = Math.floor(totalPaise / participants.length);
-    const remainderPaise = totalPaise - basePaise * participants.length;
+    const mode = exp.splitMode || "equal";
+    const sharesObj =
+      exp.splitShares && typeof exp.splitShares === "object"
+        ? exp.splitShares
+        : null;
 
-    participants.forEach((person, idx) => {
-      if (!shareMap.has(person)) {
-        paidMap.set(person, 0);
-        shareMap.set(person, 0);
+    if (mode === "exact" && sharesObj) {
+      for (const person of participants) {
+        if (!shareMap.has(person)) {
+          paidMap.set(person, 0);
+          shareMap.set(person, 0);
+        }
+        const customAmt = Math.max(0, Number(sharesObj[person]) || 0);
+        shareMap.set(person, shareMap.get(person) + customAmt);
       }
-      const extra = idx < remainderPaise ? 1 : 0;
-      shareMap.set(person, shareMap.get(person) + (basePaise + extra) / 100);
-    });
+    } else if (mode === "shares" && sharesObj) {
+      const weights = participants.map((p) =>
+        Math.max(0, Number(sharesObj[p]) || 0)
+      );
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      if (totalWeight > 0) {
+        let allocated = 0;
+        participants.forEach((person, idx) => {
+          if (!shareMap.has(person)) {
+            paidMap.set(person, 0);
+            shareMap.set(person, 0);
+          }
+          const isLast = idx === participants.length - 1;
+          const partPaise = isLast
+            ? totalPaise - allocated
+            : Math.round((totalPaise * weights[idx]) / totalWeight);
+          allocated += partPaise;
+          shareMap.set(person, shareMap.get(person) + partPaise / 100);
+        });
+      }
+    } else {
+      const basePaise = Math.floor(totalPaise / participants.length);
+      const remainderPaise = totalPaise - basePaise * participants.length;
+
+      participants.forEach((person, idx) => {
+        if (!shareMap.has(person)) {
+          paidMap.set(person, 0);
+          shareMap.set(person, 0);
+        }
+        const extra = idx < remainderPaise ? 1 : 0;
+        shareMap.set(person, shareMap.get(person) + (basePaise + extra) / 100);
+      });
+    }
   }
 
   // Subtract recorded settlement payments so settled balances drop to ₹0.
@@ -374,9 +411,46 @@ export function addRegisteredMemberByEmail(code, email, currentUser) {
   return { group: hydrateGroup(group) };
 }
 
+function validateSplitDetails(
+  numericAmount,
+  participants,
+  splitMode,
+  splitShares
+) {
+  const mode =
+    splitMode === "exact" || splitMode === "shares" ? splitMode : "equal";
+  if (mode === "equal") {
+    return { mode, cleanShares: undefined };
+  }
+  const raw =
+    splitShares && typeof splitShares === "object" ? splitShares : {};
+  const cleanShares = {};
+  let sum = 0;
+  for (const person of participants) {
+    const val = roundMoney(Number(raw[person]));
+    if (!Number.isFinite(val) || val < 0) {
+      return { error: `Enter a valid ${mode} value for ${person}.` };
+    }
+    cleanShares[person] = val;
+    sum = roundMoney(sum + val);
+  }
+  if (mode === "exact") {
+    if (Math.abs(sum - numericAmount) > 0.05) {
+      return {
+        error: `Exact split values (₹${sum.toFixed(
+          2
+        )}) must add up to total amount (₹${numericAmount.toFixed(2)}).`,
+      };
+    }
+  } else if (sum <= 0) {
+    return { error: "At least one share weight must be greater than 0." };
+  }
+  return { mode, cleanShares };
+}
+
 export function addExpenseToPrivateGroup(
   code,
-  { title, amount, paidBy, splitBetween, category, note },
+  { title, amount, paidBy, splitBetween, splitMode, splitShares, category, note },
   currentUser
 ) {
   const normalized = String(code || "").trim().toUpperCase();
@@ -420,6 +494,16 @@ export function addExpenseToPrivateGroup(
     };
   }
 
+  const splitCheck = validateSplitDetails(
+    numericAmount,
+    participants,
+    splitMode,
+    splitShares
+  );
+  if (splitCheck.error) {
+    return { error: splitCheck.error, status: 400 };
+  }
+
   const expense = {
     id: crypto.randomUUID(),
     title: cleanTitle,
@@ -427,12 +511,89 @@ export function addExpenseToPrivateGroup(
     paidBy: cleanPaidBy,
     addedBy: currentUser.name,
     splitBetween: participants,
+    splitMode: splitCheck.mode,
+    ...(splitCheck.cleanShares ? { splitShares: splitCheck.cleanShares } : {}),
     category: cleanCategory,
     note: cleanNote,
     createdAt: new Date().toISOString(),
   };
 
   group.expenses.unshift(expense);
+  writeGroups(groups);
+  return { group: hydrateGroup(group) };
+}
+
+export function updateExpenseInPrivateGroup(
+  code,
+  expenseId,
+  { title, amount, paidBy, splitBetween, splitMode, splitShares, category, note },
+  currentUser
+) {
+  const normalized = String(code || "").trim().toUpperCase();
+  const cleanTitle = String(title || "").trim();
+  const numericAmount = roundMoney(Number(amount));
+  const cleanPaidBy = String(paidBy || "").trim();
+  const cleanCategory = String(category || "Other").trim();
+  const cleanNote = String(note || "").trim();
+
+  if (!cleanTitle) {
+    return { error: "Please describe what this expense was for.", status: 400 };
+  }
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    return { error: "Please enter an amount greater than ₹0.", status: 400 };
+  }
+
+  const groups = readGroups();
+  const group = groups.find((g) => g.code === normalized);
+  if (!group) return { error: "Trip group not found.", status: 404 };
+  if (!isMemberOfGroup(group, currentUser.id)) {
+    return {
+      error: "Access denied. Only group members can edit expenses.",
+      status: 403,
+    };
+  }
+
+  const existing = group.expenses.find((e) => e.id === expenseId);
+  if (!existing) return { error: "Expense not found.", status: 404 };
+
+  const validNames = group.memberProfiles.map((m) => m.name);
+  if (!validNames.includes(cleanPaidBy)) {
+    return { error: "Selected payer is not in this group.", status: 400 };
+  }
+
+  const participants = Array.isArray(splitBetween)
+    ? splitBetween.filter((p) => validNames.includes(p))
+    : [];
+  if (participants.length === 0) {
+    return {
+      error: "Select at least one person to split this expense with.",
+      status: 400,
+    };
+  }
+
+  const splitCheck = validateSplitDetails(
+    numericAmount,
+    participants,
+    splitMode,
+    splitShares
+  );
+  if (splitCheck.error) {
+    return { error: splitCheck.error, status: 400 };
+  }
+
+  existing.title = cleanTitle;
+  existing.amount = numericAmount;
+  existing.paidBy = cleanPaidBy;
+  existing.splitBetween = participants;
+  existing.splitMode = splitCheck.mode;
+  if (splitCheck.cleanShares) {
+    existing.splitShares = splitCheck.cleanShares;
+  } else {
+    delete existing.splitShares;
+  }
+  existing.category = cleanCategory;
+  existing.note = cleanNote;
+
   writeGroups(groups);
   return { group: hydrateGroup(group) };
 }

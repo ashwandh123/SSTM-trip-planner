@@ -92,3 +92,30 @@ body {
 .leaflet-popup-tip {
   background: #f4f1ea;
 }
+
+/* Clean printable full-trip PDF export */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .print-itinerary-root {
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+  .print-itinerary-root section {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

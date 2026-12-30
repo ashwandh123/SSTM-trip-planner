@@ -14,6 +14,7 @@ import {
   Link2,
   Lock,
   LogIn,
+  Pencil,
   Plus,
   Printer,
   Receipt,
@@ -36,6 +37,7 @@ import type {
   TripGroup,
 } from "@/lib/types";
 import type { SavedTrip } from "@/lib/storage";
+import TripVaultCard from "./TripVaultCard";
 
 interface GroupSplitPanelProps {
   apiBaseUrl: string;
@@ -104,16 +106,55 @@ function getCategoryMeta(category: string) {
 function computeExpenseSplit(expense: GroupExpense) {
   const participants = expense.splitBetween.filter(Boolean);
   const totalPaise = Math.round((Number(expense.amount) || 0) * 100);
-  const count = participants.length || 1;
-  const basePaise = Math.floor(totalPaise / count);
-  const remainderPaise = totalPaise - basePaise * count;
+  const mode = expense.splitMode || "equal";
+  const sharesObj = expense.splitShares;
 
-  const shares = participants.map((person, idx) => {
-    const share = (basePaise + (idx < remainderPaise ? 1 : 0)) / 100;
-    const paid = person === expense.paidBy ? expense.amount : 0;
-    const net = Math.round((paid - share) * 100) / 100;
-    return { person, share, paid, net };
-  });
+  let shares: Array<{
+    person: string;
+    share: number;
+    paid: number;
+    net: number;
+  }> = [];
+
+  if (mode === "exact" && sharesObj) {
+    shares = participants.map((person) => {
+      const share = Math.round((Number(sharesObj[person]) || 0) * 100) / 100;
+      const paid = person === expense.paidBy ? expense.amount : 0;
+      const net = Math.round((paid - share) * 100) / 100;
+      return { person, share, paid, net };
+    });
+  } else if (mode === "shares" && sharesObj) {
+    const weights = participants.map((p) =>
+      Math.max(0, Number(sharesObj[p]) || 0)
+    );
+    const totalWeight = weights.reduce((a, b) => a + b, 0);
+    let allocated = 0;
+    shares = participants.map((person, idx) => {
+      const isLast = idx === participants.length - 1;
+      const partPaise =
+        totalWeight > 0
+          ? isLast
+            ? totalPaise - allocated
+            : Math.round((totalPaise * weights[idx]) / totalWeight)
+          : 0;
+      allocated += partPaise;
+      const share = partPaise / 100;
+      const paid = person === expense.paidBy ? expense.amount : 0;
+      const net = Math.round((paid - share) * 100) / 100;
+      return { person, share, paid, net };
+    });
+  } else {
+    const count = participants.length || 1;
+    const basePaise = Math.floor(totalPaise / count);
+    const remainderPaise = totalPaise - basePaise * count;
+
+    shares = participants.map((person, idx) => {
+      const share = (basePaise + (idx < remainderPaise ? 1 : 0)) / 100;
+      const paid = person === expense.paidBy ? expense.amount : 0;
+      const net = Math.round((paid - share) * 100) / 100;
+      return { person, share, paid, net };
+    });
+  }
 
   // Also show payer if they paid for others without being included in splitBetween
   if (!participants.includes(expense.paidBy)) {
@@ -227,12 +268,19 @@ export default function GroupSplitPanel({
   // Add member by registered email
   const [newMemberEmail, setNewMemberEmail] = useState("");
 
-  // Add expense state
+  // Add / edit expense state
+  const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
   const [expTitle, setExpTitle] = useState("");
   const [expAmount, setExpAmount] = useState("");
   const [expCategory, setExpCategory] = useState("Food");
   const [expPaidBy, setExpPaidBy] = useState("");
   const [expSplitBetween, setExpSplitBetween] = useState<string[]>([]);
+  const [expSplitMode, setExpSplitMode] = useState<"equal" | "exact" | "shares">(
+    "equal"
+  );
+  const [expSplitValues, setExpSplitValues] = useState<Record<string, string>>(
+    {}
+  );
 
   const syncActiveGroup = useCallback((group: TripGroup) => {
     setActiveGroup(group);
@@ -648,38 +696,102 @@ export default function GroupSplitPanel({
     }
   }
 
+  function resetExpenseForm(members: string[]) {
+    setEditingExpenseId(null);
+    setExpTitle("");
+    setExpAmount("");
+    setExpCategory("Food");
+    setExpSplitMode("equal");
+    setExpSplitValues({});
+    setExpSplitBetween([...members]);
+  }
+
+  function startEditExpense(exp: GroupExpense) {
+    setEditingExpenseId(exp.id);
+    setExpTitle(exp.title);
+    setExpAmount(String(exp.amount));
+    setExpCategory(exp.category);
+    setExpPaidBy(exp.paidBy);
+    setExpSplitBetween([...exp.splitBetween]);
+    const mode = exp.splitMode || "equal";
+    setExpSplitMode(mode);
+    const nextVals: Record<string, string> = {};
+    if (exp.splitShares) {
+      for (const [k, v] of Object.entries(exp.splitShares)) {
+        nextVals[k] = String(v);
+      }
+    }
+    setExpSplitValues(nextVals);
+    setError(null);
+    setInfoMsg(`Editing "${exp.title}" — save changes below.`);
+  }
+
   async function handleAddExpense(e: FormEvent) {
     e.preventDefault();
     if (!activeGroup || !authToken) return;
     setError(null);
     setInfoMsg(null);
+
+    const numericAmount = Number(expAmount);
+    const splitSharesPayload: Record<string, number> = {};
+    if (expSplitMode !== "equal") {
+      for (const m of expSplitBetween) {
+        const val = Number(
+          expSplitValues[m] ?? (expSplitMode === "shares" ? "1" : "0")
+        );
+        if (!Number.isFinite(val) || val < 0) {
+          setError(`Enter a valid ${expSplitMode} value for ${m}.`);
+          return;
+        }
+        splitSharesPayload[m] = val;
+      }
+      if (expSplitMode === "exact") {
+        const sum = Object.values(splitSharesPayload).reduce((a, b) => a + b, 0);
+        if (Math.abs(sum - numericAmount) > 0.05) {
+          setError(
+            `Exact amounts (${formatINR(sum)}) must add up to ${formatINR(
+              numericAmount
+            )}.`
+          );
+          return;
+        }
+      }
+    }
+
     setLoading(true);
     try {
-      const res = await fetch(
-        `${apiBaseUrl}/api/groups/${activeGroup.code}/expenses`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${authToken}`,
-          },
-          body: JSON.stringify({
-            title: expTitle.trim(),
-            amount: Number(expAmount),
-            paidBy: expPaidBy,
-            splitBetween: expSplitBetween,
-            category: expCategory,
-          }),
-        }
-      );
+      const isEditing = Boolean(editingExpenseId);
+      const url = isEditing
+        ? `${apiBaseUrl}/api/groups/${activeGroup.code}/expenses/${editingExpenseId}`
+        : `${apiBaseUrl}/api/groups/${activeGroup.code}/expenses`;
+      const res = await fetch(url, {
+        method: isEditing ? "PATCH" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({
+          title: expTitle.trim(),
+          amount: numericAmount,
+          paidBy: expPaidBy,
+          splitBetween: expSplitBetween,
+          splitMode: expSplitMode,
+          ...(expSplitMode !== "equal"
+            ? { splitShares: splitSharesPayload }
+            : {}),
+          category: expCategory,
+        }),
+      });
       const data = (await res.json()) as { group?: TripGroup; error?: string };
       if (!res.ok || !data.group) {
-        setError(data.error || "Could not add expense.");
+        setError(
+          data.error ||
+            (isEditing ? "Could not update expense." : "Could not add expense.")
+        );
         return;
       }
-      setExpTitle("");
-      setExpAmount("");
-      setExpSplitBetween([...data.group.members]);
+      if (isEditing) setInfoMsg("Expense updated & balances recalculated!");
+      resetExpenseForm(data.group.members);
       syncActiveGroup(data.group);
     } catch {
       setError("Could not reach backend to save expense.");
@@ -1358,15 +1470,42 @@ export default function GroupSplitPanel({
         </form>
       </section>
 
-      {/* Add Expense Form */}
+      {/* Pre-Trip Countdown & Local Booking Vault for this group */}
+      <TripVaultCard
+        key={`vault-${authUser.email}-${activeGroup.code}`}
+        vaultId={`group_${activeGroup.code}`}
+        label={activeGroup.name}
+        userEmail={authUser.email}
+      />
+
+      {/* Add / Edit Expense Form */}
       <form
         onSubmit={handleAddExpense}
-        className="space-y-3 rounded-2xl border border-[#c7cfc6] bg-[#f2efe8] p-4 shadow-xs"
+        className={`space-y-3 rounded-2xl border bg-[#f2efe8] p-4 shadow-xs ${
+          editingExpenseId
+            ? "border-[#c85a32] ring-2 ring-[#c85a32]/20"
+            : "border-[#c7cfc6]"
+        }`}
       >
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#182825]">
-          <Plus className="h-4 w-4 text-[#c85a32]" aria-hidden="true" />
-          Log a Trip Expense
-        </h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#182825]">
+            {editingExpenseId ? (
+              <Pencil className="h-4 w-4 text-[#c85a32]" aria-hidden="true" />
+            ) : (
+              <Plus className="h-4 w-4 text-[#c85a32]" aria-hidden="true" />
+            )}
+            {editingExpenseId ? "Edit Expense" : "Log a Trip Expense"}
+          </h3>
+          {editingExpenseId && (
+            <button
+              type="button"
+              onClick={() => resetExpenseForm(activeGroup.members)}
+              className="text-[11px] font-semibold text-[#c85a32] hover:underline"
+            >
+              Cancel edit
+            </button>
+          )}
+        </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2">
           <label className="flex flex-col gap-1 sm:col-span-2">
@@ -1467,12 +1606,107 @@ export default function GroupSplitPanel({
               );
             })}
           </div>
-          {perPersonPreview > 0 && (
-            <p className="mt-2 text-[11px] font-medium text-[#1b4d4d]">
-              ≈ {formatINR(perPersonPreview)} each (split{" "}
-              {expSplitBetween.length}{" "}
-              {expSplitBetween.length === 1 ? "way" : "ways"})
-            </p>
+          {expSplitBetween.length > 0 && (
+            <div className="mt-3 space-y-2 rounded-xl border border-[#d5dbd3] bg-[#e9e4d9]/70 p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wide text-[#576d67]">
+                  Split Mode
+                </span>
+                <div className="inline-flex rounded-lg border border-[#c7cfc6] bg-[#f2efe8] p-0.5 text-[10px] font-semibold">
+                  {(
+                    [
+                      { id: "equal", label: "Equal" },
+                      { id: "exact", label: "Exact ₹" },
+                      { id: "shares", label: "Shares" },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setExpSplitMode(m.id)}
+                      className={`rounded-md px-2.5 py-1 transition ${
+                        expSplitMode === m.id
+                          ? "bg-[#1b4d4d] text-white"
+                          : "text-[#475b56] hover:bg-[#e3e9e4]"
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {expSplitMode === "equal" && perPersonPreview > 0 && (
+                <p className="text-[11px] font-medium text-[#1b4d4d]">
+                  ≈ {formatINR(perPersonPreview)} each (split{" "}
+                  {expSplitBetween.length}{" "}
+                  {expSplitBetween.length === 1 ? "way" : "ways"})
+                </p>
+              )}
+
+              {expSplitMode !== "equal" && (
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {expSplitBetween.map((member) => (
+                    <label
+                      key={member}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2.5 py-1.5 text-[11px]"
+                    >
+                      <span className="truncate font-medium text-[#182825]">
+                        {member}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        {expSplitMode === "exact" && (
+                          <span className="text-[#576d67]">₹</span>
+                        )}
+                        <input
+                          type="number"
+                          min="0"
+                          step={expSplitMode === "exact" ? "0.01" : "0.5"}
+                          value={
+                            expSplitValues[member] ??
+                            (expSplitMode === "shares" ? "1" : "")
+                          }
+                          onChange={(e) =>
+                            setExpSplitValues((prev) => ({
+                              ...prev,
+                              [member]: e.target.value,
+                            }))
+                          }
+                          placeholder={expSplitMode === "exact" ? "0" : "1"}
+                          className="h-7 w-20 rounded border border-[#c7cfc6] bg-white px-2 text-right text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                        />
+                        {expSplitMode === "shares" && (
+                          <span className="text-[10px] text-[#576d67]">x</span>
+                        )}
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              )}
+
+              {expSplitMode === "exact" && Number(expAmount) > 0 && (() => {
+                const entered = expSplitBetween.reduce(
+                  (acc, m) => acc + (Number(expSplitValues[m]) || 0),
+                  0
+                );
+                const diff =
+                  Math.round((Number(expAmount) - entered) * 100) / 100;
+                return (
+                  <p
+                    className={`text-[10px] font-semibold ${
+                      Math.abs(diff) <= 0.05
+                        ? "text-emerald-800"
+                        : "text-[#b54d27]"
+                    }`}
+                  >
+                    Assigned {formatINR(entered)} / {formatINR(Number(expAmount))}
+                    {Math.abs(diff) > 0.05
+                      ? ` (${diff > 0 ? `${formatINR(diff)} left` : `${formatINR(-diff)} over`})`
+                      : " — matches perfectly!"}
+                  </p>
+                );
+              })()}
+            </div>
           )}
         </div>
 
@@ -1481,7 +1715,11 @@ export default function GroupSplitPanel({
           disabled={loading || expSplitBetween.length === 0}
           className="w-full rounded-xl bg-[#1b4d4d] py-2.5 text-xs font-semibold text-white transition hover:bg-[#143b3b] disabled:opacity-50"
         >
-          {loading ? "Saving..." : "Add Expense to Private Group"}
+          {loading
+            ? "Saving..."
+            : editingExpenseId
+            ? "Save Changes to Expense"
+            : "Add Expense to Private Group"}
         </button>
       </form>
 
@@ -1539,7 +1777,7 @@ export default function GroupSplitPanel({
                   key={exp.id}
                   className={`overflow-hidden rounded-xl border transition ${
                     isExpanded
-                      ? "border-blue-300 bg-[#d6e6e1]0/10 shadow-xs"
+                      ? "border-[#1b4d4d] bg-[#e3e9e4]/60 shadow-xs"
                       : "border-[#c7cfc6] bg-[#f2efe8] hover:border-[#aeb9ae]"
                   }`}
                 >
@@ -1572,9 +1810,19 @@ export default function GroupSplitPanel({
                         Paid by{" "}
                         <strong className="text-[#3a524c]">{exp.paidBy}</strong>{" "}
                         &bull;{" "}
-                        <span className="font-semibold text-[#1b4d4d]">
-                          {formatINR(perPerson)} each
-                        </span>{" "}
+                        {exp.splitMode === "exact" ? (
+                          <span className="font-semibold text-[#1b4d4d]">
+                            Exact split
+                          </span>
+                        ) : exp.splitMode === "shares" ? (
+                          <span className="font-semibold text-[#1b4d4d]">
+                            Shares split
+                          </span>
+                        ) : (
+                          <span className="font-semibold text-[#1b4d4d]">
+                            {formatINR(perPerson)} each
+                          </span>
+                        )}{" "}
                         ({exp.splitBetween.length}{" "}
                         {exp.splitBetween.length === 1 ? "person" : "people"})
                       </p>
@@ -1672,15 +1920,26 @@ export default function GroupSplitPanel({
                           {exp.addedBy ? ` • Added by ${exp.addedBy}` : ""}
                         </span>
 
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteExpense(exp.id)}
-                          disabled={loading}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-[#f2efe8] px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
-                        >
-                          <Trash2 className="h-3 w-3" aria-hidden="true" />
-                          Delete expense
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => startEditExpense(exp)}
+                            disabled={loading}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#a8bfb8] bg-[#f2efe8] px-2.5 py-1 text-[11px] font-semibold text-[#1b4d4d] transition hover:bg-[#d6e6e1] disabled:opacity-50"
+                          >
+                            <Pencil className="h-3 w-3" aria-hidden="true" />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteExpense(exp.id)}
+                            disabled={loading}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-[#f2efe8] px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3 w-3" aria-hidden="true" />
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     </div>
                   )}

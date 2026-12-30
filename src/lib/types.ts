@@ -137,6 +137,8 @@ export interface GroupExpense {
   paidBy: string;
   addedBy?: string;
   splitBetween: string[];
+  splitMode?: "equal" | "exact" | "shares";
+  splitShares?: Record<string, number>;
   category: string;
   note?: string;
   createdAt: string;

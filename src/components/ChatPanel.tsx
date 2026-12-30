@@ -76,6 +76,9 @@ export default function ChatPanel() {
   const [activeItinerary, setActiveItinerary] = useState<TripItinerary | null>(
     null
   );
+  const [activeItineraryMsgId, setActiveItineraryMsgId] = useState<
+    string | null
+  >(null);
   const [showItineraryPane, setShowItineraryPane] = useState(false);
   const [aiExploreCity, setAiExploreCity] = useState<string | null>(null);
   const [selectedCircuit, setSelectedCircuit] =
@@ -98,6 +101,7 @@ export default function ChatPanel() {
     const hasHistory = Boolean(stored && stored.messages.length > 0);
     setMessages(hasHistory ? stored!.messages : [WELCOME_MESSAGE]);
     setActiveItinerary(stored?.activeItinerary ?? null);
+    setActiveItineraryMsgId(null);
     setShowItineraryPane(
       Boolean(stored?.showItineraryPane && stored?.activeItinerary)
     );
@@ -115,6 +119,7 @@ export default function ChatPanel() {
     chatLoadedForEmailRef.current = null;
     setMessages([WELCOME_MESSAGE]);
     setActiveItinerary(null);
+    setActiveItineraryMsgId(null);
     setShowItineraryPane(false);
     setIsBuilderExpanded(true);
     setInput("");
@@ -428,6 +433,7 @@ export default function ChatPanel() {
       const finalParsed = extractItineraryFromMessage(fullReply);
       if (finalParsed.itinerary) {
         setActiveItinerary(finalParsed.itinerary);
+        setActiveItineraryMsgId(assistantId);
         setShowItineraryPane(true);
       }
     } catch {
@@ -450,11 +456,29 @@ export default function ChatPanel() {
     if (isStreaming) return;
     setMessages([WELCOME_MESSAGE]);
     setActiveItinerary(null);
+    setActiveItineraryMsgId(null);
     setShowItineraryPane(false);
     setError(null);
     setInput("");
     setIsBuilderExpanded(true);
     clearChatState(authUser?.email);
+  }
+
+  function handleUpdateActiveItinerary(next: TripItinerary) {
+    setActiveItinerary(next);
+    // Keep the owning chat message JSON in sync so switching back preserves edits.
+    if (activeItineraryMsgId) {
+      setMessages((prev) =>
+        prev.map((m) => {
+          if (m.id !== activeItineraryMsgId) return m;
+          const replaced = m.content.replace(
+            /```itinerary\s*[\s\S]*?```/,
+            `\`\`\`itinerary\n${JSON.stringify(next, null, 2)}\n\`\`\``
+          );
+          return replaced === m.content ? m : { ...m, content: replaced };
+        })
+      );
+    }
   }
 
   function handleSaveCurrentTrip(itinerary: TripItinerary) {
@@ -639,7 +663,7 @@ export default function ChatPanel() {
 
         {activeTab === "planner" && (
           <div className="mx-auto flex w-full max-w-7xl flex-col px-4 py-4 sm:px-6 lg:h-[calc(100dvh-65px)] lg:overflow-hidden">
-            <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
+            <div className="no-print mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-lg font-extrabold tracking-tight text-[#182825] sm:text-xl">
                   AI Trip Planner
@@ -682,7 +706,7 @@ export default function ChatPanel() {
             >
               {/* LEFT: Independent scrolling Chat panel */}
               <section
-                className={`flex min-h-[60dvh] flex-col overflow-hidden rounded-3xl border border-[#c7cfc6] bg-[#f2efe8] shadow-xs lg:h-full lg:min-h-0 ${
+                className={`no-print flex min-h-[60dvh] flex-col overflow-hidden rounded-3xl border border-[#c7cfc6] bg-[#f2efe8] shadow-xs lg:h-full lg:min-h-0 ${
                   showItineraryPane && activeItinerary
                     ? "w-full lg:w-[44%] lg:shrink-0"
                     : "w-full flex-1"
@@ -757,25 +781,51 @@ export default function ChatPanel() {
                             </div>
                           )}
 
-                          {message.itinerary && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveItinerary(message.itinerary);
-                                setShowItineraryPane(true);
-                              }}
-                              className="mt-3 flex w-full items-center justify-between gap-2 rounded-xl bg-[#1b4d4d] px-3.5 py-2.5 text-left text-xs font-semibold text-white transition hover:bg-[#c85a32]"
-                            >
-                              <span className="flex items-center gap-2">
-                                <MapPin className="h-4 w-4" aria-hidden="true" />
-                                Open Full Plan, Stays &amp; Expenses
-                              </span>
-                              <ChevronRight
-                                className="h-4 w-4"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          )}
+                          {message.itinerary && (() => {
+                            const isActiveCard =
+                              activeItineraryMsgId === message.id ||
+                              (!activeItineraryMsgId &&
+                                activeItinerary?.title ===
+                                  message.itinerary.title &&
+                                activeItinerary?.destination ===
+                                  message.itinerary.destination);
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveItinerary(message.itinerary);
+                                  setActiveItineraryMsgId(message.id);
+                                  setShowItineraryPane(true);
+                                }}
+                                className={`mt-3 flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold text-white transition ${
+                                  isActiveCard && showItineraryPane
+                                    ? "bg-[#c85a32] ring-2 ring-[#c85a32]/30"
+                                    : "bg-[#1b4d4d] hover:bg-[#c85a32]"
+                                }`}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <MapPin
+                                    className="h-4 w-4 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="min-w-0">
+                                    <span className="block truncate">
+                                      {message.itinerary.title}
+                                    </span>
+                                    <span className="block text-[10px] font-medium text-white/80">
+                                      {isActiveCard && showItineraryPane
+                                        ? "Viewing on right panel"
+                                        : `Open ${message.itinerary.destination} plan, stays & expenses`}
+                                    </span>
+                                  </span>
+                                </span>
+                                <ChevronRight
+                                  className="h-4 w-4 shrink-0"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            );
+                          })()}
                         </div>
                       </div>
                     );
@@ -841,9 +891,11 @@ export default function ChatPanel() {
                   <ItineraryCard
                     apiBaseUrl={API_BASE_URL}
                     itinerary={activeItinerary}
+                    userEmail={authUser.email}
                     isSaved={isCurrentTripSaved}
                     onSaveTrip={() => handleSaveCurrentTrip(activeItinerary)}
                     onAdjustPlan={(prompt) => void sendMessage(prompt)}
+                    onUpdateItinerary={handleUpdateActiveItinerary}
                     onBrowseDestination={() => setActiveTab("home")}
                   />
                 </section>
@@ -938,6 +990,7 @@ export default function ChatPanel() {
             userEmail={authUser.email}
             onOpenTrip={(entry) => {
               setActiveItinerary(entry.itinerary);
+              setActiveItineraryMsgId(null);
               setShowItineraryPane(true);
               setActiveTab("planner");
             }}

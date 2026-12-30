@@ -8,60 +8,99 @@ import {
   Plus,
   RotateCcw,
   Square,
+  Trash2,
 } from "lucide-react";
 import { buildPackingAndTips } from "@/lib/packing";
 
 interface PackingChecklistCardProps {
   destination: string;
   daysCount?: number;
+  userEmail?: string | null;
 }
 
-function getStorageKey(destination: string): string {
-  return `sstm_packing_${destination.trim().toLowerCase()}`;
+interface StoredPackingData {
+  checked: string[];
+  custom: string[];
 }
 
-function loadChecked(destination: string): string[] {
-  if (typeof window === "undefined") return [];
+function getStorageKey(destination: string, userEmail?: string | null): string {
+  const userScope = (userEmail || "guest").trim().toLowerCase();
+  const destScope = destination.trim().toLowerCase();
+  return `sstm_packing_${userScope}_${destScope}`;
+}
+
+function loadPackingData(
+  destination: string,
+  userEmail?: string | null
+): StoredPackingData {
+  if (typeof window === "undefined") return { checked: [], custom: [] };
   try {
-    const raw = window.localStorage.getItem(getStorageKey(destination));
-    if (!raw) return [];
+    const raw = window.localStorage.getItem(
+      getStorageKey(destination, userEmail)
+    );
+    if (!raw) return { checked: [], custom: [] };
     const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as string[]) : [];
+    // Support legacy array-only format gracefully
+    if (Array.isArray(parsed)) {
+      return {
+        checked: parsed.filter((v): v is string => typeof v === "string"),
+        custom: [],
+      };
+    }
+    if (parsed && typeof parsed === "object") {
+      const obj = parsed as Partial<StoredPackingData>;
+      return {
+        checked: Array.isArray(obj.checked)
+          ? obj.checked.filter((v): v is string => typeof v === "string")
+          : [],
+        custom: Array.isArray(obj.custom)
+          ? obj.custom.filter((v): v is string => typeof v === "string")
+          : [],
+      };
+    }
+    return { checked: [], custom: [] };
   } catch {
-    return [];
+    return { checked: [], custom: [] };
   }
 }
 
 export default function PackingChecklistCard({
   destination,
   daysCount = 3,
+  userEmail,
 }: PackingChecklistCardProps) {
   const { packing, localTips } = useMemo(
     () => buildPackingAndTips(destination, daysCount),
     [destination, daysCount]
   );
 
-  const [checkedItems, setCheckedItems] = useState<string[]>(() =>
-    loadChecked(destination)
+  const [data, setData] = useState<StoredPackingData>(() =>
+    loadPackingData(destination, userEmail)
   );
-  const [customItems, setCustomItems] = useState<string[]>([]);
   const [newItem, setNewItem] = useState("");
 
-  function persistChecked(next: string[]) {
-    setCheckedItems(next);
+  const checkedItems = data.checked;
+  const customItems = data.custom;
+
+  function persist(next: StoredPackingData) {
+    setData(next);
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(
-        getStorageKey(destination),
-        JSON.stringify(next)
-      );
+      try {
+        window.localStorage.setItem(
+          getStorageKey(destination, userEmail),
+          JSON.stringify(next)
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
     }
   }
 
   function toggleItem(label: string) {
-    const next = checkedItems.includes(label)
+    const nextChecked = checkedItems.includes(label)
       ? checkedItems.filter((i) => i !== label)
       : [...checkedItems, label];
-    persistChecked(next);
+    persist({ checked: nextChecked, custom: customItems });
   }
 
   function handleAddCustom(e: FormEvent) {
@@ -69,15 +108,19 @@ export default function PackingChecklistCard({
     const text = newItem.trim();
     if (!text) return;
     if (!customItems.includes(text)) {
-      setCustomItems((prev) => [...prev, text]);
+      persist({ checked: checkedItems, custom: [...customItems, text] });
     }
     setNewItem("");
   }
 
-  const allItems = [
-    ...packing.flatMap((c) => c.items),
-    ...customItems,
-  ];
+  function handleRemoveCustom(label: string) {
+    persist({
+      checked: checkedItems.filter((i) => i !== label),
+      custom: customItems.filter((i) => i !== label),
+    });
+  }
+
+  const allItems = [...packing.flatMap((c) => c.items), ...customItems];
   const doneCount = allItems.filter((i) => checkedItems.includes(i)).length;
   const pct =
     allItems.length > 0 ? Math.round((doneCount / allItems.length) * 100) : 0;
@@ -95,16 +138,17 @@ export default function PackingChecklistCard({
           </h3>
           <p className="text-[11px] text-[#576d67]">
             {doneCount} of {allItems.length} packed ({pct}%)
+            {userEmail ? " • saved to your account on this device" : ""}
           </p>
         </div>
         {doneCount > 0 && (
           <button
             type="button"
-            onClick={() => persistChecked([])}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#c7cfc6] bg-[#e7e2d7] px-2.5 py-1 text-[10px] font-semibold text-[#3a524c] hover:bg-[#dfe8e3]"
+            onClick={() => persist({ checked: [], custom: customItems })}
+            className="no-print inline-flex items-center gap-1 rounded-lg border border-[#c7cfc6] bg-[#e7e2d7] px-2.5 py-1 text-[10px] font-semibold text-[#3a524c] hover:bg-[#dfe8e3]"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            Reset
+            Reset checks
           </button>
         )}
       </div>
@@ -175,11 +219,14 @@ export default function PackingChecklistCard({
               {customItems.map((item) => {
                 const checked = checkedItems.includes(item);
                 return (
-                  <li key={item}>
+                  <li
+                    key={item}
+                    className="flex items-start justify-between gap-2"
+                  >
                     <button
                       type="button"
                       onClick={() => toggleItem(item)}
-                      className="flex w-full items-start gap-2 text-left text-xs"
+                      className="flex flex-1 items-start gap-2 text-left text-xs"
                     >
                       {checked ? (
                         <Check
@@ -202,12 +249,20 @@ export default function PackingChecklistCard({
                         {item}
                       </span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCustom(item)}
+                      aria-label={`Remove ${item}`}
+                      className="no-print shrink-0 rounded p-0.5 text-[#6f827c] hover:bg-red-100 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    </button>
                   </li>
                 );
               })}
             </ul>
           )}
-          <form onSubmit={handleAddCustom} className="flex gap-1.5">
+          <form onSubmit={handleAddCustom} className="no-print flex gap-1.5">
             <input
               type="text"
               value={newItem}

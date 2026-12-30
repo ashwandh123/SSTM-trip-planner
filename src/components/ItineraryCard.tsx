@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   BedDouble,
   Bookmark,
   BookmarkCheck,
@@ -14,13 +16,18 @@ import {
   IndianRupee,
   Info,
   MapPin,
+  Pencil,
+  Plus,
+  Printer,
   SlidersHorizontal,
   Ticket,
   TrainFront,
+  Trash2,
   Users,
   Utensils,
+  X,
 } from "lucide-react";
-import type { TripItinerary } from "@/lib/types";
+import type { ItinerarySpot, TripItinerary } from "@/lib/types";
 import {
   buildExactMapUrl,
   buildIrctcUrl,
@@ -35,13 +42,16 @@ import type { MapStop } from "./TripMap";
 import WeatherCard from "./WeatherCard";
 import AiDiscoverSection from "./AiDiscoverSection";
 import PackingChecklistCard from "./PackingChecklistCard";
+import TripVaultCard from "./TripVaultCard";
 
 interface ItineraryCardProps {
   apiBaseUrl: string;
   itinerary: TripItinerary;
+  userEmail?: string | null;
   isSaved?: boolean;
   onSaveTrip?: () => void;
   onAdjustPlan?: (prompt: string) => void;
+  onUpdateItinerary?: (next: TripItinerary) => void;
   onBrowseDestination?: () => void;
 }
 
@@ -82,12 +92,102 @@ function tierBadgeClass(tier: string): string {
 export default function ItineraryCard({
   apiBaseUrl,
   itinerary,
+  userEmail,
   isSaved = false,
   onSaveTrip,
   onAdjustPlan,
+  onUpdateItinerary,
   onBrowseDestination,
 }: ItineraryCardProps) {
   const [copiedPlan, setCopiedPlan] = useState(false);
+  const [editingStop, setEditingStop] = useState<{
+    dayIdx: number;
+    spotIdx: number;
+  } | null>(null);
+  const [editDraft, setEditDraft] = useState<ItinerarySpot>({ name: "" });
+  const [addingDayIdx, setAddingDayIdx] = useState<number | null>(null);
+  const [newStopDraft, setNewStopDraft] = useState<ItinerarySpot>({
+    timeSlot: "",
+    name: "",
+    approxCostINR: "",
+    note: "",
+  });
+
+  function updateDaySpots(
+    dayIdx: number,
+    updater: (spots: ItinerarySpot[]) => ItinerarySpot[]
+  ) {
+    if (!onUpdateItinerary) return;
+    const nextDays = itinerary.days.map((d, idx) =>
+      idx === dayIdx ? { ...d, spots: updater([...d.spots]) } : d
+    );
+    onUpdateItinerary({ ...itinerary, days: nextDays });
+  }
+
+  function handleMoveSpot(dayIdx: number, spotIdx: number, dir: -1 | 1) {
+    updateDaySpots(dayIdx, (spots) => {
+      const target = spotIdx + dir;
+      if (target < 0 || target >= spots.length) return spots;
+      const copy = [...spots];
+      const [moved] = copy.splice(spotIdx, 1);
+      copy.splice(target, 0, moved);
+      return copy;
+    });
+  }
+
+  function handleDeleteSpot(dayIdx: number, spotIdx: number) {
+    if (editingStop?.dayIdx === dayIdx && editingStop.spotIdx === spotIdx) {
+      setEditingStop(null);
+    }
+    updateDaySpots(dayIdx, (spots) => spots.filter((_, i) => i !== spotIdx));
+  }
+
+  function startEditSpot(dayIdx: number, spotIdx: number, spot: ItinerarySpot) {
+    setEditingStop({ dayIdx, spotIdx });
+    setEditDraft({
+      timeSlot: spot.timeSlot || "",
+      name: spot.name || "",
+      approxCostINR: spot.approxCostINR || "",
+      note: spot.note || "",
+      lat: spot.lat,
+      lng: spot.lng,
+    });
+  }
+
+  function saveEditSpot() {
+    if (!editingStop || !editDraft.name.trim()) return;
+    const { dayIdx, spotIdx } = editingStop;
+    updateDaySpots(dayIdx, (spots) =>
+      spots.map((sp, i) =>
+        i === spotIdx
+          ? {
+              ...sp,
+              name: editDraft.name.trim(),
+              timeSlot: editDraft.timeSlot?.trim() || undefined,
+              approxCostINR: editDraft.approxCostINR?.trim() || undefined,
+              note: editDraft.note?.trim() || undefined,
+            }
+          : sp
+      )
+    );
+    setEditingStop(null);
+  }
+
+  function handleAddStop(dayIdx: number) {
+    const cleanName = newStopDraft.name.trim();
+    if (!cleanName) return;
+    updateDaySpots(dayIdx, (spots) => [
+      ...spots,
+      {
+        name: cleanName,
+        timeSlot: newStopDraft.timeSlot?.trim() || undefined,
+        approxCostINR: newStopDraft.approxCostINR?.trim() || undefined,
+        note: newStopDraft.note?.trim() || undefined,
+      },
+    ]);
+    setNewStopDraft({ timeSlot: "", name: "", approxCostINR: "", note: "" });
+    setAddingDayIdx(null);
+  }
 
   async function handleCopyPlan() {
     try {
@@ -193,7 +293,7 @@ export default function ItineraryCard({
   const weatherPoint = weatherPointFromStops || geocodedPoint;
 
   return (
-    <div className="space-y-4">
+    <div className="print-itinerary-root space-y-4">
       {/* Header Card */}
       <div className="rounded-2xl border border-[#2e6963] bg-gradient-to-br from-[#143737] via-[#1c4b4b] to-[#28635e] p-5 text-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -202,7 +302,7 @@ export default function ItineraryCard({
               ? "Verified Places & Sample Estimates"
               : "AI Rough Estimate"}
           </span>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-print flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void handleCopyPlan()}
@@ -219,6 +319,14 @@ export default function ItineraryCard({
                   WhatsApp
                 </>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-white/25"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              Print / PDF
             </button>
             {onSaveTrip && (
               <button
@@ -305,7 +413,7 @@ export default function ItineraryCard({
 
       {/* One-Click Adjust Plan Chips */}
       {onAdjustPlan && (
-        <section className="rounded-2xl border border-[#c7cfc6] bg-[#f2efe8] p-3.5 shadow-xs">
+        <section className="no-print rounded-2xl border border-[#c7cfc6] bg-[#f2efe8] p-3.5 shadow-xs">
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#475b56]">
             <SlidersHorizontal
               className="h-3.5 w-3.5 text-[#c85a32]"
@@ -617,7 +725,7 @@ export default function ItineraryCard({
         </h3>
 
         <div className="space-y-3">
-          {itinerary.days.map((day) => (
+          {itinerary.days.map((day, dayIdx) => (
             <div
               key={day.day}
               className="rounded-2xl border border-[#c7cfc6] bg-[#f2efe8] p-4 shadow-xs"
@@ -639,35 +747,274 @@ export default function ItineraryCard({
               </div>
 
               <ul className="mt-3 space-y-2.5 border-l-2 border-[#c7cfc6] pl-3.5">
-                {day.spots.map((spot, idx) => (
-                  <li key={`${spot.name}-${idx}`} className="relative text-xs">
-                    <span className="absolute -left-[19px] top-1.5 h-2 w-2 rounded-full bg-[#1b4d4d] ring-2 ring-[#f2efe8]" />
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {spot.timeSlot && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#e3e9e4] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#576d67]">
-                            <Clock className="h-2.5 w-2.5" aria-hidden="true" />
-                            {spot.timeSlot}
-                          </span>
-                        )}
-                        <span className="font-semibold text-[#182825]">
-                          {spot.name}
-                        </span>
-                      </div>
-                      {spot.approxCostINR && (
-                        <span className="text-[11px] font-medium text-[#576d67]">
-                          {spot.approxCostINR}
-                        </span>
+                {day.spots.map((spot, idx) => {
+                  const isEditingThis =
+                    editingStop?.dayIdx === dayIdx &&
+                    editingStop.spotIdx === idx;
+                  return (
+                    <li
+                      key={`${day.day}-${spot.name}-${idx}`}
+                      className="relative text-xs"
+                    >
+                      <span className="absolute -left-[19px] top-1.5 h-2 w-2 rounded-full bg-[#1b4d4d] ring-2 ring-[#f2efe8]" />
+
+                      {isEditingThis ? (
+                        <div className="no-print space-y-1.5 rounded-xl border border-[#1b4d4d] bg-[#e9e4d9] p-2.5">
+                          <div className="grid gap-1.5 sm:grid-cols-3">
+                            <input
+                              type="text"
+                              value={editDraft.timeSlot || ""}
+                              onChange={(e) =>
+                                setEditDraft((p) => ({
+                                  ...p,
+                                  timeSlot: e.target.value,
+                                }))
+                              }
+                              placeholder="Time (e.g. 9:00 AM)"
+                              className="h-8 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={editDraft.name}
+                              onChange={(e) =>
+                                setEditDraft((p) => ({
+                                  ...p,
+                                  name: e.target.value,
+                                }))
+                              }
+                              placeholder="Place / café name"
+                              className="h-8 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] font-medium text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              value={editDraft.approxCostINR || ""}
+                              onChange={(e) =>
+                                setEditDraft((p) => ({
+                                  ...p,
+                                  approxCostINR: e.target.value,
+                                }))
+                              }
+                              placeholder="Cost (e.g. ₹200 est.)"
+                              className="h-8 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                            />
+                          </div>
+                          <input
+                            type="text"
+                            value={editDraft.note || ""}
+                            onChange={(e) =>
+                              setEditDraft((p) => ({
+                                ...p,
+                                note: e.target.value,
+                              }))
+                            }
+                            placeholder="Personal note..."
+                            className="h-8 w-full rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                          />
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={saveEditSpot}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#1b4d4d] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#143b3b]"
+                            >
+                              <Check className="h-3 w-3" aria-hidden="true" />
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingStop(null)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#c7cfc6] bg-[#f2efe8] px-2.5 py-1 text-[11px] font-semibold text-[#475b56] hover:bg-[#e3e9e4]"
+                            >
+                              <X className="h-3 w-3" aria-hidden="true" />
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {spot.timeSlot && (
+                                <span className="inline-flex items-center gap-1 rounded bg-[#e3e9e4] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#576d67]">
+                                  <Clock
+                                    className="h-2.5 w-2.5"
+                                    aria-hidden="true"
+                                  />
+                                  {spot.timeSlot}
+                                </span>
+                              )}
+                              <span className="font-semibold text-[#182825]">
+                                {spot.name}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              {spot.approxCostINR && (
+                                <span className="text-[11px] font-medium text-[#576d67]">
+                                  {spot.approxCostINR}
+                                </span>
+                              )}
+                              {onUpdateItinerary && (
+                                <span className="no-print inline-flex items-center gap-0.5 rounded-lg border border-[#d5dbd3] bg-[#e9e4d9] p-0.5">
+                                  <button
+                                    type="button"
+                                    disabled={idx === 0}
+                                    onClick={() =>
+                                      handleMoveSpot(dayIdx, idx, -1)
+                                    }
+                                    aria-label={`Move ${spot.name} up`}
+                                    className="rounded p-0.5 text-[#475b56] hover:bg-[#d6e6e1] disabled:opacity-30"
+                                  >
+                                    <ArrowUp
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={idx === day.spots.length - 1}
+                                    onClick={() =>
+                                      handleMoveSpot(dayIdx, idx, 1)
+                                    }
+                                    aria-label={`Move ${spot.name} down`}
+                                    className="rounded p-0.5 text-[#475b56] hover:bg-[#d6e6e1] disabled:opacity-30"
+                                  >
+                                    <ArrowDown
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      startEditSpot(dayIdx, idx, spot)
+                                    }
+                                    aria-label={`Edit ${spot.name}`}
+                                    className="rounded p-0.5 text-[#1b4d4d] hover:bg-[#d6e6e1]"
+                                  >
+                                    <Pencil
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteSpot(dayIdx, idx)}
+                                    aria-label={`Remove ${spot.name}`}
+                                    className="rounded p-0.5 text-red-700 hover:bg-red-100"
+                                  >
+                                    <Trash2
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {spot.note && (
+                            <p className="mt-0.5 text-[11px] text-[#576d67]">
+                              {spot.note}
+                            </p>
+                          )}
+                        </>
                       )}
-                    </div>
-                    {spot.note && (
-                      <p className="mt-0.5 text-[11px] text-[#576d67]">
-                        {spot.note}
-                      </p>
-                    )}
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
+
+              {/* Add Custom Stop per Day */}
+              {onUpdateItinerary && (
+                <div className="no-print mt-3">
+                  {addingDayIdx === dayIdx ? (
+                    <div className="space-y-1.5 rounded-xl border border-[#a8bfb8] bg-[#e9e4d9] p-2.5">
+                      <div className="grid gap-1.5 sm:grid-cols-3">
+                        <input
+                          type="text"
+                          value={newStopDraft.timeSlot || ""}
+                          onChange={(e) =>
+                            setNewStopDraft((p) => ({
+                              ...p,
+                              timeSlot: e.target.value,
+                            }))
+                          }
+                          placeholder="Time (e.g. 5:30 PM)"
+                          className="h-8 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={newStopDraft.name}
+                          onChange={(e) =>
+                            setNewStopDraft((p) => ({
+                              ...p,
+                              name: e.target.value,
+                            }))
+                          }
+                          placeholder="Add café, temple, viewpoint..."
+                          className="h-8 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={newStopDraft.approxCostINR || ""}
+                          onChange={(e) =>
+                            setNewStopDraft((p) => ({
+                              ...p,
+                              approxCostINR: e.target.value,
+                            }))
+                          }
+                          placeholder="Cost (optional)"
+                          className="h-8 rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={newStopDraft.note || ""}
+                        onChange={(e) =>
+                          setNewStopDraft((p) => ({
+                            ...p,
+                            note: e.target.value,
+                          }))
+                        }
+                        placeholder="Short note (optional)..."
+                        className="h-8 w-full rounded-lg border border-[#c7cfc6] bg-[#f7f5f0] px-2 text-[11px] text-[#182825] focus:border-[#1b4d4d] focus:outline-none"
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleAddStop(dayIdx)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#1b4d4d] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#c85a32]"
+                        >
+                          <Plus className="h-3 w-3" aria-hidden="true" />
+                          Add Stop
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAddingDayIdx(null);
+                            setNewStopDraft({
+                              timeSlot: "",
+                              name: "",
+                              approxCostINR: "",
+                              note: "",
+                            });
+                          }}
+                          className="rounded-lg border border-[#c7cfc6] bg-[#f2efe8] px-2.5 py-1 text-[11px] font-semibold text-[#475b56]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAddingDayIdx(dayIdx)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[#a8bfb8] bg-[#e9e4d9]/60 px-2.5 py-1 text-[11px] font-semibold text-[#1b4d4d] transition hover:border-[#1b4d4d] hover:bg-[#d6e6e1]"
+                    >
+                      <Plus className="h-3 w-3" aria-hidden="true" />
+                      Add custom stop to Day {day.day}
+                    </button>
+                  )}
+                </div>
+              )}
 
               {day.foodTip && (
                 <div className="mt-3 flex items-start gap-2 rounded-xl bg-[#e7e2d7] px-3 py-2 text-[11px] text-[#3a524c]">
@@ -683,11 +1030,20 @@ export default function ItineraryCard({
         </div>
       </section>
 
+      {/* Pre-Trip Countdown & Private Local Booking Vault */}
+      <TripVaultCard
+        key={`vault-${userEmail || "guest"}-${itinerary.destination}`}
+        vaultId={`trip_${itinerary.destination}`}
+        label={itinerary.destination}
+        userEmail={userEmail}
+      />
+
       {/* Smart Packing Checklist & Temple/Local Tips */}
       <PackingChecklistCard
-        key={`packing-${itinerary.destination}`}
+        key={`packing-${userEmail || "guest"}-${itinerary.destination}`}
         destination={itinerary.destination}
         daysCount={itinerary.daysCount || itinerary.days.length}
+        userEmail={userEmail}
       />
 
       {/* Verify Reminder */}

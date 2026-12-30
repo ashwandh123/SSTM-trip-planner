@@ -16,6 +16,7 @@ import {
 } from "./auth.js";
 import {
   addExpenseToPrivateGroup,
+  updateExpenseInPrivateGroup,
   addRegisteredMemberByEmail,
   createPrivateGroup,
   deleteExpenseFromPrivateGroup,
@@ -180,6 +181,23 @@ app.post("/api/groups/:code/expenses", requireAuth, (req, res) => {
   }
   return res.status(201).json({ group: result.group });
 });
+
+app.patch(
+  "/api/groups/:code/expenses/:expenseId",
+  requireAuth,
+  (req, res) => {
+    const result = updateExpenseInPrivateGroup(
+      req.params.code,
+      req.params.expenseId,
+      req.body || {},
+      req.user
+    );
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+    return res.json({ group: result.group });
+  }
+);
 
 app.delete(
   "/api/groups/:code/expenses/:expenseId",
