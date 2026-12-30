@@ -29,9 +29,11 @@ import {
   deleteSavedTrip,
   loadChatState,
   loadSavedTrips,
+  replaceSavedTrips,
   saveChatState,
   saveTrip,
   type SavedTrip,
+  type StoredChatState,
 } from "@/lib/storage";
 import DestinationCard from "./DestinationCard";
 import ItineraryCard from "./ItineraryCard";
@@ -95,6 +97,74 @@ export default function ChatPanel() {
   const endOfChatRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const chatLoadedForEmailRef = useRef<string | null>(null);
+  const syncReadyForTokenRef = useRef<string | null>(null);
+
+  async function pullUserDataFromServer(user: AuthUser, token: string) {
+    try {
+      const [tripsRes, chatRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/user/trips`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${API_BASE_URL}/api/user/chat`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
+
+      // Sync Saved Trips (preserve any existing local trips if Atlas is empty)
+      if (tripsRes.ok) {
+        const tripsData = (await tripsRes.json()) as { trips?: SavedTrip[] };
+        const serverTrips = Array.isArray(tripsData.trips)
+          ? tripsData.trips
+          : [];
+        const localTrips = loadSavedTrips(user.email);
+        if (serverTrips.length > 0) {
+          replaceSavedTrips(serverTrips, user.email);
+          setSavedTrips(serverTrips);
+        } else if (localTrips.length > 0) {
+          void fetch(`${API_BASE_URL}/api/user/trips`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ trips: localTrips }),
+          });
+        }
+      }
+
+      // Sync Chat State (preserve existing local chat if Atlas is empty)
+      if (chatRes.ok) {
+        const chatData = (await chatRes.json()) as {
+          chat?: StoredChatState | null;
+        };
+        const serverChat = chatData.chat;
+        const localChat = loadChatState(user.email);
+        if (serverChat && serverChat.messages.length > 0) {
+          saveChatState(serverChat, user.email);
+          setMessages(serverChat.messages);
+          setActiveItinerary(serverChat.activeItinerary ?? null);
+          setActiveItineraryMsgId(null);
+          setShowItineraryPane(
+            Boolean(serverChat.showItineraryPane && serverChat.activeItinerary)
+          );
+          setIsBuilderExpanded(false);
+        } else if (localChat && localChat.messages.length > 0) {
+          void fetch(`${API_BASE_URL}/api/user/chat`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(localChat),
+          });
+        }
+      }
+    } catch {
+      // Offline / backend unreachable — localStorage cache remains active.
+    } finally {
+      syncReadyForTokenRef.current = token;
+    }
+  }
 
   function applyUserChatState(userEmail: string) {
     const stored = loadChatState(userEmail);
@@ -117,6 +187,7 @@ export default function ChatPanel() {
 
   function clearWorkspaceState() {
     chatLoadedForEmailRef.current = null;
+    syncReadyForTokenRef.current = null;
     setMessages([WELCOME_MESSAGE]);
     setActiveItinerary(null);
     setActiveItineraryMsgId(null);
@@ -132,7 +203,7 @@ export default function ChatPanel() {
     setActiveTab("home");
   }
 
-  // Persist chat history and active itinerary strictly per logged-in account.
+  // Persist chat history and active itinerary strictly per logged-in account (localStorage + Atlas sync).
   useEffect(() => {
     if (!authUser || isStreaming) return;
     const normalizedEmail = authUser.email.trim().toLowerCase();
@@ -142,15 +213,35 @@ export default function ChatPanel() {
       clearChatState(authUser.email);
       return;
     }
-    saveChatState(
-      {
-        messages,
-        activeItinerary,
-        showItineraryPane,
-      },
-      authUser.email
-    );
-  }, [authUser, isStreaming, messages, activeItinerary, showItineraryPane]);
+    const payload: StoredChatState = {
+      messages,
+      activeItinerary,
+      showItineraryPane,
+    };
+    saveChatState(payload, authUser.email);
+
+    if (!authToken || syncReadyForTokenRef.current !== authToken) return;
+    const timer = window.setTimeout(() => {
+      void fetch(`${API_BASE_URL}/api/user/chat`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify(payload),
+      }).catch(() => {
+        // Ignore transient network errors; localStorage already holds the copy.
+      });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [
+    authUser,
+    authToken,
+    isStreaming,
+    messages,
+    activeItinerary,
+    showItineraryPane,
+  ]);
 
   useEffect(() => {
     if (activeTab === "planner") {
@@ -212,6 +303,7 @@ export default function ChatPanel() {
           setAuthToken(savedToken);
           setSavedTrips(loadSavedTrips(data.user.email));
           applyUserChatState(data.user.email);
+          void pullUserDataFromServer(data.user, savedToken);
           if (joinParam) {
             setPendingJoinCode(joinParam);
             setActiveTab("split");
@@ -236,6 +328,7 @@ export default function ChatPanel() {
     setSavedTrips(loadSavedTrips(user.email));
     applyUserChatState(user.email);
     window.localStorage.setItem("yatra_buddy_auth_token", token);
+    void pullUserDataFromServer(user, token);
     if (pendingJoinCode) {
       setActiveTab("split");
     } else {
@@ -462,6 +555,12 @@ export default function ChatPanel() {
     setInput("");
     setIsBuilderExpanded(true);
     clearChatState(authUser?.email);
+    if (authToken) {
+      void fetch(`${API_BASE_URL}/api/user/chat`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${authToken}` },
+      }).catch(() => {});
+    }
   }
 
   function handleUpdateActiveItinerary(next: TripItinerary) {
@@ -483,12 +582,34 @@ export default function ChatPanel() {
 
   function handleSaveCurrentTrip(itinerary: TripItinerary) {
     if (!authUser) return;
-    setSavedTrips(saveTrip(itinerary, authUser.email));
+    const next = saveTrip(itinerary, authUser.email);
+    setSavedTrips(next);
+    if (authToken) {
+      void fetch(`${API_BASE_URL}/api/user/trips`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ trips: next }),
+      }).catch(() => {});
+    }
   }
 
   function handleDeleteTrip(id: string) {
     if (!authUser) return;
-    setSavedTrips(deleteSavedTrip(id, authUser.email));
+    const next = deleteSavedTrip(id, authUser.email);
+    setSavedTrips(next);
+    if (authToken) {
+      void fetch(`${API_BASE_URL}/api/user/trips`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ trips: next }),
+      }).catch(() => {});
+    }
   }
 
   const isCurrentTripSaved = Boolean(

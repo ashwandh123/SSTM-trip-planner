@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findUserByEmail } from "./auth.js";
+import { getDb } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "data");
@@ -23,7 +24,7 @@ function ensureStore() {
   }
 }
 
-function readGroups() {
+function readLocalGroups() {
   ensureStore();
   try {
     const parsed = JSON.parse(fs.readFileSync(GROUPS_FILE, "utf8"));
@@ -33,13 +34,79 @@ function readGroups() {
   }
 }
 
-function writeGroups(groups) {
+function writeLocalGroups(groups) {
   ensureStore();
   fs.writeFileSync(GROUPS_FILE, JSON.stringify({ groups }, null, 2), "utf8");
 }
 
-function generateUniqueCode(existingGroups) {
-  const existing = new Set(existingGroups.map((g) => g.code));
+// Storage adapters (automatically use MongoDB Atlas when connected, local JSON otherwise)
+async function getAllCodes() {
+  const db = getDb();
+  if (db) {
+    const docs = await db
+      .collection("groups")
+      .find({}, { projection: { _id: 0, code: 1 } })
+      .toArray();
+    return new Set(docs.map((d) => d.code));
+  }
+  return new Set(readLocalGroups().map((g) => g.code));
+}
+
+async function fetchGroupByCode(code) {
+  const db = getDb();
+  if (db) {
+    return await db
+      .collection("groups")
+      .findOne({ code }, { projection: { _id: 0 } });
+  }
+  return readLocalGroups().find((g) => g.code === code) || null;
+}
+
+async function fetchGroupsForUser(userId) {
+  const db = getDb();
+  if (db) {
+    return await db
+      .collection("groups")
+      .find({ memberUserIds: userId }, { projection: { _id: 0 } })
+      .sort({ createdAt: -1 })
+      .toArray();
+  }
+  return readLocalGroups()
+    .filter((g) => isMemberOfGroup(g, userId))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+async function insertGroup(newGroup) {
+  const db = getDb();
+  if (db) {
+    await db.collection("groups").insertOne({ ...newGroup });
+    return;
+  }
+  const groups = readLocalGroups();
+  groups.push(newGroup);
+  writeLocalGroups(groups);
+}
+
+async function saveGroup(group) {
+  const db = getDb();
+  if (db) {
+    const clean = { ...group };
+    delete clean._id;
+    await db.collection("groups").replaceOne({ code: group.code }, clean);
+    return;
+  }
+  const groups = readLocalGroups();
+  const idx = groups.findIndex((g) => g.code === group.code);
+  if (idx >= 0) {
+    groups[idx] = group;
+  } else {
+    groups.push(group);
+  }
+  writeLocalGroups(groups);
+}
+
+async function generateUniqueCode() {
+  const existing = await getAllCodes();
   for (let attempt = 0; attempt < 100; attempt++) {
     let code = "";
     const bytes = crypto.randomBytes(6);
@@ -63,7 +130,8 @@ function isMemberOfGroup(group, userId) {
 
 /**
  * Calculates each member's total paid, fair share, net balance (factoring in
- * any recorded "Mark as Paid" settlement transfers), and minimum remaining transfers.
+ * equal, exact ₹, or shares split modes + recorded "Mark as Paid" transfers),
+ * and minimum remaining settlement transfers.
  */
 export function computeBalances(group) {
   const paidMap = new Map();
@@ -236,15 +304,12 @@ function hydrateGroup(group) {
   };
 }
 
-export function listGroupsForUser(userId) {
-  const groups = readGroups();
-  return groups
-    .filter((g) => isMemberOfGroup(g, userId))
-    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
-    .map(hydrateGroup);
+export async function listGroupsForUser(userId) {
+  const groups = await fetchGroupsForUser(userId);
+  return groups.map(hydrateGroup);
 }
 
-export function createPrivateGroup({ name, inviteEmails }, currentUser) {
+export async function createPrivateGroup({ name, inviteEmails }, currentUser) {
   const cleanName = String(name || "").trim();
   if (cleanName.length < 2) {
     return {
@@ -267,7 +332,7 @@ export function createPrivateGroup({ name, inviteEmails }, currentUser) {
   for (const raw of emailList) {
     const email = String(raw || "").trim().toLowerCase();
     if (!email) continue;
-    const found = findUserByEmail(email);
+    const found = await findUserByEmail(email);
     if (!found) {
       missingEmails.push(email);
       continue;
@@ -291,9 +356,7 @@ export function createPrivateGroup({ name, inviteEmails }, currentUser) {
     };
   }
 
-  const groups = readGroups();
-  const code = generateUniqueCode(groups);
-
+  const code = await generateUniqueCode();
   const newGroup = {
     code,
     name: cleanName,
@@ -307,18 +370,16 @@ export function createPrivateGroup({ name, inviteEmails }, currentUser) {
     createdAt: new Date().toISOString(),
   };
 
-  groups.push(newGroup);
-  writeGroups(groups);
+  await insertGroup(newGroup);
   return { group: hydrateGroup(newGroup) };
 }
 
-export function getPrivateGroupByCode(code, currentUser) {
+export async function getPrivateGroupByCode(code, currentUser) {
   const normalized = String(code || "").trim().toUpperCase();
   if (!normalized) {
     return { error: "Please enter a group code.", status: 400 };
   }
-  const groups = readGroups();
-  const found = groups.find((g) => g.code === normalized);
+  const found = await fetchGroupByCode(normalized);
   if (!found) {
     return { error: "Trip group not found.", status: 404 };
   }
@@ -332,7 +393,7 @@ export function getPrivateGroupByCode(code, currentUser) {
   return { group: hydrateGroup(found) };
 }
 
-export function joinGroupByCode(code, currentUser) {
+export async function joinGroupByCode(code, currentUser) {
   const normalized = String(code || "").trim().toUpperCase();
   if (!normalized) {
     return {
@@ -341,8 +402,7 @@ export function joinGroupByCode(code, currentUser) {
     };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) {
     return {
       error: `No trip group found with code "${normalized}". Double-check the link or code.`,
@@ -360,13 +420,13 @@ export function joinGroupByCode(code, currentUser) {
       name: currentUser.name,
       email: currentUser.email,
     });
-    writeGroups(groups);
+    await saveGroup(group);
   }
 
   return { group: hydrateGroup(group) };
 }
 
-export function addRegisteredMemberByEmail(code, email, currentUser) {
+export async function addRegisteredMemberByEmail(code, email, currentUser) {
   const normalized = String(code || "").trim().toUpperCase();
   const cleanEmail = String(email || "").trim().toLowerCase();
 
@@ -374,8 +434,7 @@ export function addRegisteredMemberByEmail(code, email, currentUser) {
     return { error: "Please enter a valid email address.", status: 400 };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) {
     return { error: "Trip group not found.", status: 404 };
   }
@@ -386,7 +445,7 @@ export function addRegisteredMemberByEmail(code, email, currentUser) {
     };
   }
 
-  const invitee = findUserByEmail(cleanEmail);
+  const invitee = await findUserByEmail(cleanEmail);
   if (!invitee) {
     return {
       error: `No registered account found for ${cleanEmail}. Ask them to Sign Up in SSTM first!`,
@@ -407,7 +466,7 @@ export function addRegisteredMemberByEmail(code, email, currentUser) {
     name: invitee.name,
     email: invitee.email,
   });
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
@@ -448,7 +507,7 @@ function validateSplitDetails(
   return { mode, cleanShares };
 }
 
-export function addExpenseToPrivateGroup(
+export async function addExpenseToPrivateGroup(
   code,
   { title, amount, paidBy, splitBetween, splitMode, splitShares, category, note },
   currentUser
@@ -467,8 +526,7 @@ export function addExpenseToPrivateGroup(
     return { error: "Please enter an amount greater than ₹0.", status: 400 };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) {
     return { error: "Trip group not found.", status: 404 };
   }
@@ -519,11 +577,11 @@ export function addExpenseToPrivateGroup(
   };
 
   group.expenses.unshift(expense);
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
-export function updateExpenseInPrivateGroup(
+export async function updateExpenseInPrivateGroup(
   code,
   expenseId,
   { title, amount, paidBy, splitBetween, splitMode, splitShares, category, note },
@@ -543,8 +601,7 @@ export function updateExpenseInPrivateGroup(
     return { error: "Please enter an amount greater than ₹0.", status: 400 };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) return { error: "Trip group not found.", status: 404 };
   if (!isMemberOfGroup(group, currentUser.id)) {
     return {
@@ -594,14 +651,17 @@ export function updateExpenseInPrivateGroup(
   existing.category = cleanCategory;
   existing.note = cleanNote;
 
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
-export function deleteExpenseFromPrivateGroup(code, expenseId, currentUser) {
+export async function deleteExpenseFromPrivateGroup(
+  code,
+  expenseId,
+  currentUser
+) {
   const normalized = String(code || "").trim().toUpperCase();
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) {
     return { error: "Trip group not found.", status: 404 };
   }
@@ -618,11 +678,11 @@ export function deleteExpenseFromPrivateGroup(code, expenseId, currentUser) {
     return { error: "Expense not found.", status: 404 };
   }
 
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
-export function updateGroupBudget(code, budgetTargetINR, currentUser) {
+export async function updateGroupBudget(code, budgetTargetINR, currentUser) {
   const normalized = String(code || "").trim().toUpperCase();
   const numericBudget =
     budgetTargetINR === null || budgetTargetINR === ""
@@ -639,8 +699,7 @@ export function updateGroupBudget(code, budgetTargetINR, currentUser) {
     };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) return { error: "Trip group not found.", status: 404 };
   if (!isMemberOfGroup(group, currentUser.id)) {
     return {
@@ -650,11 +709,11 @@ export function updateGroupBudget(code, budgetTargetINR, currentUser) {
   }
 
   group.budgetTargetINR = numericBudget;
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
-export function updateMemberUpiId(code, upiId, currentUser) {
+export async function updateMemberUpiId(code, upiId, currentUser) {
   const normalized = String(code || "").trim().toUpperCase();
   const cleanUpi = String(upiId || "").trim();
 
@@ -665,8 +724,7 @@ export function updateMemberUpiId(code, upiId, currentUser) {
     };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) return { error: "Trip group not found.", status: 404 };
   if (!isMemberOfGroup(group, currentUser.id)) {
     return { error: "Access denied.", status: 403 };
@@ -676,11 +734,15 @@ export function updateMemberUpiId(code, upiId, currentUser) {
   if (profile) {
     profile.upiId = cleanUpi || undefined;
   }
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
-export function markSettlementPaid(code, { from, to, amount }, currentUser) {
+export async function markSettlementPaid(
+  code,
+  { from, to, amount },
+  currentUser
+) {
   const normalized = String(code || "").trim().toUpperCase();
   const cleanFrom = String(from || "").trim();
   const cleanTo = String(to || "").trim();
@@ -695,8 +757,7 @@ export function markSettlementPaid(code, { from, to, amount }, currentUser) {
     return { error: "Invalid settlement payment details.", status: 400 };
   }
 
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) return { error: "Trip group not found.", status: 404 };
   if (!isMemberOfGroup(group, currentUser.id)) {
     return { error: "Access denied.", status: 403 };
@@ -715,14 +776,13 @@ export function markSettlementPaid(code, { from, to, amount }, currentUser) {
     createdAt: new Date().toISOString(),
   });
 
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }
 
-export function unmarkSettlementPaid(code, paymentId, currentUser) {
+export async function unmarkSettlementPaid(code, paymentId, currentUser) {
   const normalized = String(code || "").trim().toUpperCase();
-  const groups = readGroups();
-  const group = groups.find((g) => g.code === normalized);
+  const group = await fetchGroupByCode(normalized);
   if (!group) return { error: "Trip group not found.", status: 404 };
   if (!isMemberOfGroup(group, currentUser.id)) {
     return { error: "Access denied.", status: 403 };
@@ -731,6 +791,6 @@ export function unmarkSettlementPaid(code, paymentId, currentUser) {
   group.settledPayments = (group.settledPayments || []).filter(
     (p) => p.id !== paymentId
   );
-  writeGroups(groups);
+  await saveGroup(group);
   return { group: hydrateGroup(group) };
 }

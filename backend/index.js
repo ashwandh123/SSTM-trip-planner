@@ -15,6 +15,18 @@ import {
   registerUser,
 } from "./auth.js";
 import {
+  closeDatabase,
+  connectDatabase,
+  getDatabaseStatus,
+} from "./db.js";
+import {
+  clearUserChatState,
+  getUserChatState,
+  getUserSavedTrips,
+  saveUserChatState,
+  saveUserTrips,
+} from "./userdata.js";
+import {
   addExpenseToPrivateGroup,
   updateExpenseInPrivateGroup,
   addRegisteredMemberByEmail,
@@ -74,6 +86,7 @@ app.get("/api/health", (_req, res) => {
     model: process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL,
     apiKeyConfigured: Boolean(process.env.GEMINI_API_KEY?.trim()),
     placesLoaded: getPlacesSummary().length,
+    database: getDatabaseStatus(),
   });
 });
 
@@ -85,39 +98,39 @@ function extractBearerToken(req) {
   return "";
 }
 
-// Local demo auth routes (passwords salted & hashed with Node crypto.scrypt)
-app.post("/api/auth/signup", (req, res) => {
-  const result = registerUser(req.body || {});
+// Auth routes (passwords salted & hashed with Node crypto.scrypt; stored in MongoDB Atlas when configured)
+app.post("/api/auth/signup", async (req, res) => {
+  const result = await registerUser(req.body || {});
   if (result.error) {
     return res.status(result.status || 400).json({ error: result.error });
   }
   return res.status(201).json({ user: result.user, token: result.token });
 });
 
-app.post("/api/auth/login", (req, res) => {
-  const result = loginUser(req.body || {});
+app.post("/api/auth/login", async (req, res) => {
+  const result = await loginUser(req.body || {});
   if (result.error) {
     return res.status(result.status || 401).json({ error: result.error });
   }
   return res.json({ user: result.user, token: result.token });
 });
 
-app.get("/api/auth/me", (req, res) => {
-  const user = getUserByToken(extractBearerToken(req));
+app.get("/api/auth/me", async (req, res) => {
+  const user = await getUserByToken(extractBearerToken(req));
   if (!user) {
     return res.status(401).json({ error: "Not signed in." });
   }
   return res.json({ user });
 });
 
-app.post("/api/auth/logout", (req, res) => {
-  logoutToken(extractBearerToken(req));
+app.post("/api/auth/logout", async (req, res) => {
+  await logoutToken(extractBearerToken(req));
   return res.json({ ok: true });
 });
 
-// Auth middleware: ensures ONLY logged-in users can access private trip groups.
-function requireAuth(req, res, next) {
-  const user = getUserByToken(extractBearerToken(req));
+// Auth middleware: ensures ONLY logged-in users can access private trip groups & user data.
+async function requireAuth(req, res, next) {
+  const user = await getUserByToken(extractBearerToken(req));
   if (!user) {
     return res.status(401).json({
       error: "Please sign in to access private trip groups.",
@@ -127,14 +140,40 @@ function requireAuth(req, res, next) {
   next();
 }
 
+// Synced per-user Saved Trips & Chat History (MongoDB Atlas when configured, local JSON fallback)
+app.get("/api/user/trips", requireAuth, async (req, res) => {
+  const trips = await getUserSavedTrips(req.user.id);
+  return res.json({ trips });
+});
+
+app.put("/api/user/trips", requireAuth, async (req, res) => {
+  const trips = await saveUserTrips(req.user.id, req.body?.trips);
+  return res.json({ trips });
+});
+
+app.get("/api/user/chat", requireAuth, async (req, res) => {
+  const chat = await getUserChatState(req.user.id);
+  return res.json({ chat });
+});
+
+app.put("/api/user/chat", requireAuth, async (req, res) => {
+  const chat = await saveUserChatState(req.user.id, req.body || {});
+  return res.json({ chat });
+});
+
+app.delete("/api/user/chat", requireAuth, async (req, res) => {
+  await clearUserChatState(req.user.id);
+  return res.json({ ok: true });
+});
+
 // Private Trip Group Expense Splitter routes (visible ONLY to invited registered members).
-app.get("/api/groups", requireAuth, (req, res) => {
-  const groups = listGroupsForUser(req.user.id);
+app.get("/api/groups", requireAuth, async (req, res) => {
+  const groups = await listGroupsForUser(req.user.id);
   return res.json({ groups });
 });
 
-app.post("/api/groups", requireAuth, (req, res) => {
-  const result = createPrivateGroup(req.body || {}, req.user);
+app.post("/api/groups", requireAuth, async (req, res) => {
+  const result = await createPrivateGroup(req.body || {}, req.user);
   if (result.error) {
     return res.status(result.status || 400).json({ error: result.error });
   }
@@ -142,24 +181,24 @@ app.post("/api/groups", requireAuth, (req, res) => {
 });
 
 // Join a private group using a shared invite code / link (must be signed in).
-app.post("/api/groups/join", requireAuth, (req, res) => {
-  const result = joinGroupByCode(req.body?.code, req.user);
+app.post("/api/groups/join", requireAuth, async (req, res) => {
+  const result = await joinGroupByCode(req.body?.code, req.user);
   if (result.error) {
     return res.status(result.status || 400).json({ error: result.error });
   }
   return res.json({ group: result.group });
 });
 
-app.get("/api/groups/:code", requireAuth, (req, res) => {
-  const result = getPrivateGroupByCode(req.params.code, req.user);
+app.get("/api/groups/:code", requireAuth, async (req, res) => {
+  const result = await getPrivateGroupByCode(req.params.code, req.user);
   if (result.error) {
     return res.status(result.status || 403).json({ error: result.error });
   }
   return res.json({ group: result.group });
 });
 
-app.post("/api/groups/:code/members", requireAuth, (req, res) => {
-  const result = addRegisteredMemberByEmail(
+app.post("/api/groups/:code/members", requireAuth, async (req, res) => {
+  const result = await addRegisteredMemberByEmail(
     req.params.code,
     req.body?.email,
     req.user
@@ -170,8 +209,8 @@ app.post("/api/groups/:code/members", requireAuth, (req, res) => {
   return res.status(201).json({ group: result.group });
 });
 
-app.post("/api/groups/:code/expenses", requireAuth, (req, res) => {
-  const result = addExpenseToPrivateGroup(
+app.post("/api/groups/:code/expenses", requireAuth, async (req, res) => {
+  const result = await addExpenseToPrivateGroup(
     req.params.code,
     req.body || {},
     req.user
@@ -185,8 +224,8 @@ app.post("/api/groups/:code/expenses", requireAuth, (req, res) => {
 app.patch(
   "/api/groups/:code/expenses/:expenseId",
   requireAuth,
-  (req, res) => {
-    const result = updateExpenseInPrivateGroup(
+  async (req, res) => {
+    const result = await updateExpenseInPrivateGroup(
       req.params.code,
       req.params.expenseId,
       req.body || {},
@@ -202,8 +241,8 @@ app.patch(
 app.delete(
   "/api/groups/:code/expenses/:expenseId",
   requireAuth,
-  (req, res) => {
-    const result = deleteExpenseFromPrivateGroup(
+  async (req, res) => {
+    const result = await deleteExpenseFromPrivateGroup(
       req.params.code,
       req.params.expenseId,
       req.user
@@ -215,8 +254,8 @@ app.delete(
   }
 );
 
-app.patch("/api/groups/:code/budget", requireAuth, (req, res) => {
-  const result = updateGroupBudget(
+app.patch("/api/groups/:code/budget", requireAuth, async (req, res) => {
+  const result = await updateGroupBudget(
     req.params.code,
     req.body?.budgetTargetINR,
     req.user
@@ -227,27 +266,35 @@ app.patch("/api/groups/:code/budget", requireAuth, (req, res) => {
   return res.json({ group: result.group });
 });
 
-app.patch("/api/groups/:code/upi", requireAuth, (req, res) => {
-  const result = updateMemberUpiId(req.params.code, req.body?.upiId, req.user);
+app.patch("/api/groups/:code/upi", requireAuth, async (req, res) => {
+  const result = await updateMemberUpiId(req.params.code, req.body?.upiId, req.user);
   if (result.error) {
     return res.status(result.status || 400).json({ error: result.error });
   }
   return res.json({ group: result.group });
 });
 
-app.post("/api/groups/:code/settlements/mark", requireAuth, (req, res) => {
-  const result = markSettlementPaid(req.params.code, req.body || {}, req.user);
-  if (result.error) {
-    return res.status(result.status || 400).json({ error: result.error });
+app.post(
+  "/api/groups/:code/settlements/mark",
+  requireAuth,
+  async (req, res) => {
+    const result = await markSettlementPaid(
+      req.params.code,
+      req.body || {},
+      req.user
+    );
+    if (result.error) {
+      return res.status(result.status || 400).json({ error: result.error });
+    }
+    return res.status(201).json({ group: result.group });
   }
-  return res.status(201).json({ group: result.group });
-});
+);
 
 app.delete(
   "/api/groups/:code/settlements/:paymentId",
   requireAuth,
-  (req, res) => {
-    const result = unmarkSettlementPaid(
+  async (req, res) => {
+    const result = await unmarkSettlementPaid(
       req.params.code,
       req.params.paymentId,
       req.user
@@ -608,6 +655,19 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`SSTM backend running on http://localhost:${PORT}`);
-});
+async function startServer() {
+  await connectDatabase();
+  const server = app.listen(PORT, () => {
+    console.log(`SSTM backend running on http://localhost:${PORT}`);
+  });
+
+  const shutdown = async () => {
+    server.close();
+    await closeDatabase();
+    process.exit(0);
+  };
+  process.on("SIGINT", () => void shutdown());
+  process.on("SIGTERM", () => void shutdown());
+}
+
+void startServer();

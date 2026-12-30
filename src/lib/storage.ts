@@ -119,3 +119,18 @@ export function deleteSavedTrip(
   window.localStorage.setItem(getStorageKey(userEmail), JSON.stringify(next));
   return next;
 }
+
+export function replaceSavedTrips(
+  trips: SavedTrip[],
+  userEmail?: string | null
+): void {
+  if (typeof window === "undefined" || !userEmail) return;
+  try {
+    window.localStorage.setItem(
+      getStorageKey(userEmail),
+      JSON.stringify(trips.slice(0, 25))
+    );
+  } catch {
+    // Ignore storage quota errors cleanly.
+  }
+}

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getDb } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "data");
@@ -81,28 +82,50 @@ function publicUser(user) {
   };
 }
 
-function createSession(userId) {
+async function createSession(userId) {
   const token = crypto.randomBytes(32).toString("hex");
+  const now = Date.now();
+  const expiresAt = now + SESSION_TTL_MS;
+
+  const db = getDb();
+  if (db) {
+    await db.collection("sessions").insertOne({
+      token,
+      userId,
+      expiresAt,
+      expiresAtDate: new Date(expiresAt),
+    });
+    return token;
+  }
+
   const sessions = readSessions();
   // Clean up any expired tokens opportunistically.
-  const now = Date.now();
   for (const [k, s] of Object.entries(sessions)) {
     if (!s || now > s.expiresAt) delete sessions[k];
   }
-  sessions[token] = { userId, expiresAt: now + SESSION_TTL_MS };
+  sessions[token] = { userId, expiresAt };
   writeSessions(sessions);
   return token;
 }
 
-export function findUserByEmail(email) {
+export async function findUserByEmail(email) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   if (!cleanEmail) return null;
+
+  const db = getDb();
+  if (db) {
+    const user = await db
+      .collection("users")
+      .findOne({ email: cleanEmail }, { projection: { _id: 0 } });
+    return user ? publicUser(user) : null;
+  }
+
   const users = readUsers();
   const user = users.find((u) => u.email === cleanEmail);
   return user ? publicUser(user) : null;
 }
 
-export function registerUser({ name, email, password }) {
+export async function registerUser({ name, email, password }) {
   const cleanName = String(name || "").trim();
   const cleanEmail = String(email || "").trim().toLowerCase();
   const rawPassword = String(password || "");
@@ -120,15 +143,6 @@ export function registerUser({ name, email, password }) {
     return { error: "Password must be at least 6 characters.", status: 400 };
   }
 
-  const users = readUsers();
-  if (users.some((u) => u.email === cleanEmail)) {
-    return {
-      error:
-        "An account with this email already exists. Try logging in instead.",
-      status: 409,
-    };
-  }
-
   const { salt, hash } = hashPassword(rawPassword);
   const newUser = {
     id: crypto.randomUUID(),
@@ -139,14 +153,40 @@ export function registerUser({ name, email, password }) {
     createdAt: new Date().toISOString(),
   };
 
+  const db = getDb();
+  if (db) {
+    const existing = await db
+      .collection("users")
+      .findOne({ email: cleanEmail }, { projection: { _id: 1 } });
+    if (existing) {
+      return {
+        error:
+          "An account with this email already exists. Try logging in instead.",
+        status: 409,
+      };
+    }
+    await db.collection("users").insertOne({ ...newUser });
+    const token = await createSession(newUser.id);
+    return { user: publicUser(newUser), token };
+  }
+
+  const users = readUsers();
+  if (users.some((u) => u.email === cleanEmail)) {
+    return {
+      error:
+        "An account with this email already exists. Try logging in instead.",
+      status: 409,
+    };
+  }
+
   users.push(newUser);
   writeUsers(users);
 
-  const token = createSession(newUser.id);
+  const token = await createSession(newUser.id);
   return { user: publicUser(newUser), token };
 }
 
-export function loginUser({ email, password }) {
+export async function loginUser({ email, password }) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const rawPassword = String(password || "");
 
@@ -154,8 +194,17 @@ export function loginUser({ email, password }) {
     return { error: "Please enter both email and password.", status: 400 };
   }
 
-  const users = readUsers();
-  const user = users.find((u) => u.email === cleanEmail);
+  let user = null;
+  const db = getDb();
+  if (db) {
+    user = await db
+      .collection("users")
+      .findOne({ email: cleanEmail }, { projection: { _id: 0 } });
+  } else {
+    const users = readUsers();
+    user = users.find((u) => u.email === cleanEmail) || null;
+  }
+
   if (
     !user ||
     !verifyPassword(rawPassword, user.passwordSalt, user.passwordHash)
@@ -163,12 +212,29 @@ export function loginUser({ email, password }) {
     return { error: "Incorrect email or password.", status: 401 };
   }
 
-  const token = createSession(user.id);
+  const token = await createSession(user.id);
   return { user: publicUser(user), token };
 }
 
-export function getUserByToken(token) {
+export async function getUserByToken(token) {
   if (!token) return null;
+
+  const db = getDb();
+  if (db) {
+    const session = await db
+      .collection("sessions")
+      .findOne({ token }, { projection: { _id: 0 } });
+    if (!session) return null;
+    if (Date.now() > session.expiresAt) {
+      await db.collection("sessions").deleteOne({ token });
+      return null;
+    }
+    const user = await db
+      .collection("users")
+      .findOne({ id: session.userId }, { projection: { _id: 0 } });
+    return user ? publicUser(user) : null;
+  }
+
   const sessions = readSessions();
   const session = sessions[token];
   if (!session) return null;
@@ -182,8 +248,15 @@ export function getUserByToken(token) {
   return user ? publicUser(user) : null;
 }
 
-export function logoutToken(token) {
+export async function logoutToken(token) {
   if (!token) return;
+
+  const db = getDb();
+  if (db) {
+    await db.collection("sessions").deleteOne({ token });
+    return;
+  }
+
   const sessions = readSessions();
   if (sessions[token]) {
     delete sessions[token];
