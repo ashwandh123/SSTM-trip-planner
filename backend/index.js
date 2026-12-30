@@ -53,7 +53,7 @@ const allowedOrigins = (
   process.env.FRONTEND_URL || "http://localhost:3000,http://127.0.0.1:3000"
 )
   .split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 app.use(
@@ -64,6 +64,14 @@ app.use(
   })
 );
 app.use(express.json({ limit: "1mb" }));
+
+app.get("/", (_req, res) => {
+  res.json({
+    ok: true,
+    service: "sstm-backend",
+    health: "/api/health",
+  });
+});
 
 function isRateLimitError(error) {
   if (!error || typeof error !== "object") return false;
@@ -657,8 +665,8 @@ app.post("/api/chat", async (req, res) => {
 
 async function startServer() {
   await connectDatabase();
-  const server = app.listen(PORT, () => {
-    console.log(`SSTM backend running on http://localhost:${PORT}`);
+  const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`SSTM backend running on port ${PORT}`);
   });
 
   const shutdown = async () => {
