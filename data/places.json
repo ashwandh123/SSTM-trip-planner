@@ -1,0 +1,1521 @@
+{
+  "_disclaimer": "Highlights and named stays are real places with verified street addresses. However, ticket fees, stay rates, travel fares, and timings change daily by season and demand — all INR amounts below are approximate estimates only. Always verify live prices on official sites before booking.",
+  "places": [
+    {
+      "id": "jaipur",
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "tagline": "Pink City palaces, hilltop forts & vibrant bazaars",
+      "accent": "slate",
+      "lat": 26.9124,
+      "lng": 75.7873,
+      "bestMonths": "October – March",
+      "idealDays": "2–3 days",
+      "tags": ["Heritage", "Forts", "Food", "Shopping"],
+      "aliases": ["jaipur", "pink city", "amber fort", "hawa mahal", "rajasthan"],
+      "highlights": [
+        {
+          "name": "Amber Fort",
+          "category": "Fort",
+          "lat": 26.9855,
+          "lng": 75.8513,
+          "approxEntryINR": "₹100–₹550 (est.)",
+          "shortNote": "Hilltop Rajput fort with Sheesh Mahal mirror work and sweeping views."
+        },
+        {
+          "name": "Hawa Mahal",
+          "category": "Heritage",
+          "lat": 26.9239,
+          "lng": 75.8267,
+          "approxEntryINR": "₹50–₹200 (est.)",
+          "shortNote": "Iconic pink honeycomb facade; best photographed in morning light."
+        },
+        {
+          "name": "City Palace",
+          "category": "Palace",
+          "lat": 26.9258,
+          "lng": 75.8237,
+          "approxEntryINR": "₹200–₹700 (est.)",
+          "shortNote": "Courtyards, royal museum galleries, and colorful ornate gates."
+        },
+        {
+          "name": "Jantar Mantar",
+          "category": "Monument",
+          "lat": 26.9247,
+          "lng": 75.8246,
+          "approxEntryINR": "₹50–₹200 (est.)",
+          "shortNote": "UNESCO astronomical observatory right beside City Palace."
+        },
+        {
+          "name": "Nahargarh Fort",
+          "category": "Viewpoint",
+          "lat": 26.9373,
+          "lng": 75.8155,
+          "approxEntryINR": "₹50–₹200 (est.)",
+          "shortNote": "Popular sunset spot overlooking the entire Pink City skyline."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Jaipur (Hawa Mahal)",
+          "tier": "Budget",
+          "area": "Pink City, near Hawa Mahal",
+          "address": "85-A, Rajamal Ka Talab Rd, Opp. Tourist Police Station, Chandi Ki Taksal, Jaipur, Rajasthan 302002",
+          "approxNightlyINR": "₹600–₹1,400/night",
+          "minINR": 600,
+          "maxINR": 1400,
+          "note": "Real backpacker hostel steps from Hawa Mahal; dorms & private rooms. Verify live rate for your dates."
+        },
+        {
+          "name": "Moustache Jaipur",
+          "tier": "Mid-Range",
+          "area": "MI Road / Sindhi Camp",
+          "address": "Park House, 7 Mirza Ismail Rd (MI Road), near Ganpati Plaza, Jaipur, Rajasthan 302001",
+          "approxNightlyINR": "₹1,200–₹2,800/night",
+          "minINR": 1200,
+          "maxINR": 2800,
+          "note": "Well-known hostel & private-room stay close to Sindhi Camp bus stand and Metro."
+        },
+        {
+          "name": "Pearl Palace Heritage",
+          "tier": "Comfort",
+          "area": "Gopal Bari / Ajmer Road",
+          "address": "54, Gopal Bari, Lane 2, Ajmer Road, Jaipur, Rajasthan 302001",
+          "approxNightlyINR": "₹3,500–₹6,500/night",
+          "minINR": 3500,
+          "maxINR": 6500,
+          "note": "Popular heritage boutique guesthouse near Jaipur Junction railway station."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Rajasthani Thali & Dal Baati Churma",
+          "specialty": "Traditional local meal",
+          "approxMealINR": "₹300–₹700/person"
+        },
+        {
+          "name": "Pyaaz Kachori & Lassi (Old City)",
+          "specialty": "Morning street snacks",
+          "approxMealINR": "₹80–₹200/person"
+        },
+        {
+          "name": "Rooftop Cafés near Hawa Mahal",
+          "specialty": "Coffee & palace views",
+          "approxMealINR": "₹250–₹600/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Auto-rickshaw, ride-hailing cabs, or Jaipur Metro",
+        "approxDailyINR": "₹400–₹1,200/day (est.)",
+        "tip": "Agree on auto fares upfront or book via cab apps when visiting Amber Fort."
+      },
+      "travelExpenses": {
+        "trainNote": "Typical rough range from Delhi: ₹250–₹900/person (Sleeper/3AC est., verify on IRCTC)",
+        "busNote": "AC/Volvo buses from Delhi/Agra: ₹400–₹1,200/person (est., verify on RedBus)",
+        "flightNote": "Direct flights from major metros vary widely: ₹2,500–₹7,500+ one-way (est.)",
+        "dailyFoodEst": "₹500–₹1,000/person/day (est.)"
+      },
+      "intercityNote": "Connected by Jaipur Junction (JP), Jaipur Airport (JAI), and Sindhi Camp Bus Stand."
+    },
+    {
+      "id": "agra",
+      "name": "Agra",
+      "state": "Uttar Pradesh",
+      "tagline": "Home of the Taj Mahal, Mughal forts & marble craft",
+      "accent": "slate",
+      "lat": 27.1767,
+      "lng": 78.0081,
+      "bestMonths": "October – March",
+      "idealDays": "1–2 days",
+      "tags": ["Wonder", "Heritage", "Photography", "History"],
+      "aliases": ["agra", "taj mahal", "fatehpur sikri", "mehtab bagh"],
+      "highlights": [
+        {
+          "name": "Taj Mahal",
+          "category": "Wonder",
+          "lat": 27.1751,
+          "lng": 78.0421,
+          "approxEntryINR": "₹50–₹1,300 (est.)",
+          "shortNote": "Traditionally closed on Fridays — verify official timings & mausoleum ticket add-on."
+        },
+        {
+          "name": "Agra Fort",
+          "category": "Fort",
+          "lat": 27.1795,
+          "lng": 78.0211,
+          "approxEntryINR": "₹50–₹650 (est.)",
+          "shortNote": "Red sandstone Mughal fortress with distant views of the Taj Mahal."
+        },
+        {
+          "name": "Mehtab Bagh",
+          "category": "Garden",
+          "lat": 27.1801,
+          "lng": 78.0422,
+          "approxEntryINR": "₹25–₹300 (est.)",
+          "shortNote": "Quiet Yamuna riverside garden opposite the Taj for sunset views."
+        },
+        {
+          "name": "Itimad-ud-Daulah (Baby Taj)",
+          "category": "Monument",
+          "lat": 27.1929,
+          "lng": 78.031,
+          "approxEntryINR": "₹30–₹310 (est.)",
+          "shortNote": "Intricate marble tomb, far quieter than the main Taj complex."
+        },
+        {
+          "name": "Fatehpur Sikri",
+          "category": "Heritage",
+          "lat": 27.0945,
+          "lng": 77.6679,
+          "approxEntryINR": "₹50–₹610 (est.)",
+          "shortNote": "Historic Mughal capital ~1 hour west of Agra city."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Agra",
+          "tier": "Budget",
+          "area": "Tajganj / Fatehabad Road",
+          "address": "Plot No. 11, Amar Lok Colony, Fatehabad Road, near Jalma Hospital, Tajganj, Agra, UP 282006",
+          "approxNightlyINR": "₹600–₹1,400/night",
+          "minINR": 600,
+          "maxINR": 1400,
+          "note": "Popular hostel in Tajganj close to Taj East Gate. Verify live rate before booking."
+        },
+        {
+          "name": "Crystal Sarovar Premiere Agra",
+          "tier": "Mid-Range",
+          "area": "Fatehabad Road, Tajganj",
+          "address": "Fatehabad Road, Tajganj, Agra, Uttar Pradesh 282001",
+          "approxNightlyINR": "₹3,500–₹6,500/night",
+          "minINR": 3500,
+          "maxINR": 6500,
+          "note": "Well-known hotel along Fatehabad Road with rooftop pool and easy Taj shuttle access."
+        },
+        {
+          "name": "Trident Agra",
+          "tier": "Comfort",
+          "area": "Fatehabad Road, Taj East Gate",
+          "address": "Fatehabad Road (next to TDI Mall), Agra, Uttar Pradesh 282001",
+          "approxNightlyINR": "₹6,500–₹13,000/night",
+          "minINR": 6500,
+          "maxINR": 13000,
+          "note": "Trusted Oberoi-group resort-style hotel close to Taj East Gate."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Bedai & Jalebi Breakfast",
+          "specialty": "Classic Agra morning dish",
+          "approxMealINR": "₹80–₹180/person"
+        },
+        {
+          "name": "Mughlai Curries & Kebabs (Sadar Bazaar)",
+          "specialty": "Dinner specialty",
+          "approxMealINR": "₹350–₹800/person"
+        },
+        {
+          "name": "Petha Sweets (take-home)",
+          "specialty": "Famous Agra sweet",
+          "approxMealINR": "₹150–₹400/box"
+        }
+      ],
+      "localTransport": {
+        "mode": "E-rickshaw, auto, or day cab",
+        "approxDailyINR": "₹400–₹1,500/day (est.)",
+        "tip": "Battery shuttles run near Taj gates to keep the monument zone vehicle-free."
+      },
+      "travelExpenses": {
+        "trainNote": "Delhi–Agra fast trains: ₹200–₹1,200/person (Chair Car/Sleeper est., verify on IRCTC)",
+        "busNote": "Yamuna Expressway buses from Delhi/Jaipur: ₹350–₹900/person (est.)",
+        "flightNote": "Most travelers arrive via Delhi Airport (DEL) + train/expressway drive",
+        "dailyFoodEst": "₹450–₹950/person/day (est.)"
+      },
+      "intercityNote": "Easily reached via Agra Cantt (AGC) railway station or Yamuna Expressway buses."
+    },
+    {
+      "id": "goa",
+      "name": "Goa",
+      "state": "Goa",
+      "tagline": "Golden beaches, Portuguese lanes, seafood & sunset shacks",
+      "accent": "slate",
+      "lat": 15.2993,
+      "lng": 74.124,
+      "bestMonths": "November – February",
+      "idealDays": "3–5 days",
+      "tags": ["Beaches", "Friends", "Food", "Heritage"],
+      "aliases": ["goa", "baga", "calangute", "panaji", "palolem", "anjuna", "north goa", "south goa"],
+      "highlights": [
+        {
+          "name": "Fontainhas (Latin Quarter, Panaji)",
+          "category": "Heritage",
+          "lat": 15.4979,
+          "lng": 73.8315,
+          "approxEntryINR": "Free walk",
+          "shortNote": "Bright Portuguese-style lanes, bakeries, and heritage cafés."
+        },
+        {
+          "name": "Chapora Fort & Vagator Cliffs",
+          "category": "Viewpoint",
+          "lat": 15.6061,
+          "lng": 73.7364,
+          "approxEntryINR": "Free (verify parking)",
+          "shortNote": "Breezy hilltop views over Vagator and the Arabian Sea."
+        },
+        {
+          "name": "Basilica of Bom Jesus (Old Goa)",
+          "category": "Heritage",
+          "lat": 15.5009,
+          "lng": 73.9116,
+          "approxEntryINR": "Free entry",
+          "shortNote": "UNESCO baroque church in historic Old Goa."
+        },
+        {
+          "name": "Palolem Beach (South Goa)",
+          "category": "Beach",
+          "lat": 15.01,
+          "lng": 74.0232,
+          "approxEntryINR": "Free (activities extra)",
+          "shortNote": "Crescent-shaped calmer beach popular for sunsets and kayaking."
+        },
+        {
+          "name": "Anjuna / Arambol Beach (North Goa)",
+          "category": "Beach",
+          "lat": 15.5736,
+          "lng": 73.7407,
+          "approxEntryINR": "Free (shack spend varies)",
+          "shortNote": "Lively cafés, sunset circles, and coastal cliff paths."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Goa (Anjuna)",
+          "tier": "Budget",
+          "area": "Anjuna, North Goa",
+          "address": "873/2, Sorrento Vaddo, Dmello Vaddo, near Family Mart, Anjuna, Goa 403509",
+          "approxNightlyINR": "₹700–₹1,800/night",
+          "minINR": 700,
+          "maxINR": 1800,
+          "note": "Popular social hostel in North Goa. Rates jump sharply in late Dec / New Year week."
+        },
+        {
+          "name": "Santana Beach Resort",
+          "tier": "Mid-Range",
+          "area": "Candolim, North Goa",
+          "address": "Dando, Candolim, Bardez, Goa 403515",
+          "approxNightlyINR": "₹3,500–₹7,000/night",
+          "minINR": 3500,
+          "maxINR": 7000,
+          "note": "Long-running beachside hotel in quieter Candolim lane. Verify live seasonal price."
+        },
+        {
+          "name": "Taj Fort Aguada Resort & Spa",
+          "tier": "Comfort",
+          "area": "Sinquerim, Candolim",
+          "address": "Sinquerim, Candolim, Bardez, Goa 403515",
+          "approxNightlyINR": "₹14,000–₹28,000/night",
+          "minINR": 14000,
+          "maxINR": 28000,
+          "note": "Iconic luxury heritage seafront resort overlooking Sinquerim Beach."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Goan Fish Curry Rice / Thali",
+          "specialty": "Coastal staple",
+          "approxMealINR": "₹250–₹550/person"
+        },
+        {
+          "name": "Beach Shack Lunch & Drinks",
+          "specialty": "Seaside dining",
+          "approxMealINR": "₹400–₹900/person"
+        },
+        {
+          "name": "Panaji Bakery (Poi & Bebinca)",
+          "specialty": "Local Goan treats",
+          "approxMealINR": "₹100–₹250/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Scooter rental (with valid license) or GoaMiles/taxis",
+        "approxDailyINR": "₹400–₹700/day scooter + fuel (est.); taxis higher",
+        "tip": "Carry a valid driving license, wear a helmet, and inspect rented scooters first."
+      },
+      "travelExpenses": {
+        "trainNote": "Konkan Railway to Madgaon/Thivim: ₹500–₹2,200/person (est., verify on IRCTC)",
+        "busNote": "Overnight sleeper bus (Mumbai/Bengaluru/Pune): ₹800–₹2,200/person (est.)",
+        "flightNote": "Flights to GOI / GOX: ₹2,500–₹7,500+ one-way (peaks in Dec)",
+        "dailyFoodEst": "₹600–₹1,400/person/day (est.)"
+      },
+      "intercityNote": "Served by Madgaon/Thivim railway stations, Mopa (GOX) & Dabolim (GOI) airports."
+    },
+    {
+      "id": "munnar",
+      "name": "Munnar",
+      "state": "Kerala",
+      "tagline": "Misty tea hills, waterfalls & cool Western Ghats escapes",
+      "accent": "slate",
+      "lat": 10.0889,
+      "lng": 77.0595,
+      "bestMonths": "September – March",
+      "idealDays": "2–3 days",
+      "tags": ["Hills", "Nature", "Couple", "Family"],
+      "aliases": ["munnar", "kerala", "tea garden", "eravikulam", "mattupetty"],
+      "highlights": [
+        {
+          "name": "Eravikulam National Park",
+          "category": "Nature",
+          "lat": 10.1941,
+          "lng": 77.0518,
+          "approxEntryINR": "₹200–₹500 (est.)",
+          "shortNote": "Rolling shola grasslands and home to the Nilgiri Tahr; verify seasonal closure."
+        },
+        {
+          "name": "Tea Museum (KDHP)",
+          "category": "Culture",
+          "lat": 10.0977,
+          "lng": 77.0525,
+          "approxEntryINR": "₹100–₹200 (est.)",
+          "shortNote": "Learn how Munnar's famous hill tea is processed, with tasting."
+        },
+        {
+          "name": "Mattupetty Dam & Lake",
+          "category": "Lake",
+          "lat": 10.1066,
+          "lng": 77.1235,
+          "approxEntryINR": "Free (boating extra)",
+          "shortNote": "Scenic reservoir surrounded by tea estates and hills."
+        },
+        {
+          "name": "Top Station Viewpoint",
+          "category": "Viewpoint",
+          "lat": 10.1237,
+          "lng": 77.2462,
+          "approxEntryINR": "₹20–₹50 (est.)",
+          "shortNote": "Cloud-level panoramic ridge on the Kerala–Tamil Nadu border."
+        },
+        {
+          "name": "Attukad Waterfalls",
+          "category": "Waterfall",
+          "lat": 10.0681,
+          "lng": 77.0375,
+          "approxEntryINR": "Free",
+          "shortNote": "Lush cascade tucked between forest hills; strongest post-monsoon."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Munnar",
+          "tier": "Budget",
+          "area": "Devikulam plantation outskirts",
+          "address": "Devikulam region (cardamom & pepper plantation area), Munnar, Idukki, Kerala 685613",
+          "approxNightlyINR": "₹700–₹1,600/night",
+          "minINR": 700,
+          "maxINR": 1600,
+          "note": "Scenic hillside Zostel outside town; confirm exact pin after booking as it sits in an estate."
+        },
+        {
+          "name": "Tea County Munnar (KTDC)",
+          "tier": "Mid-Range",
+          "area": "Munnar Town",
+          "address": "KTDC Hill Resort, Tea County, Munnar, Idukki District, Kerala 685612",
+          "approxNightlyINR": "₹3,800–₹6,800/night",
+          "minINR": 3800,
+          "maxINR": 6800,
+          "note": "Government-run (KTDC) resort centrally located near Munnar town."
+        },
+        {
+          "name": "Blanket Hotel & Spa Munnar",
+          "tier": "Comfort",
+          "area": "Pallivasal / Attukad Waterfalls",
+          "address": "Attukad Waterfalls, Aluva–Munnar Rd, Pallivasal, Munnar, Kerala 685565",
+          "approxNightlyINR": "₹8,000–₹15,000/night",
+          "minINR": 8000,
+          "maxINR": 15000,
+          "note": "Well-rated valley resort right beside Attukad Waterfalls."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Kerala Appam & Stew / Puttu",
+          "specialty": "Local breakfast",
+          "approxMealINR": "₹120–₹280/person"
+        },
+        {
+          "name": "Sadya / Malabar Meals",
+          "specialty": "Hearty lunch",
+          "approxMealINR": "₹200–₹400/person"
+        },
+        {
+          "name": "Fresh Estate Tea & Homemade Chocolate",
+          "specialty": "Hill-station treat",
+          "approxMealINR": "₹80–₹250/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Local KSRTC bus or hired sightseeing cab/auto",
+        "approxDailyINR": "₹1,800–₹2,800/day cab (est.); buses much cheaper",
+        "tip": "Spots are spread across winding hill roads — start early to avoid afternoon mist."
+      },
+      "travelExpenses": {
+        "trainNote": "Nearest major station is Aluva / Ernakulam (Kochi), then ~4 hr hill ride",
+        "busNote": "KSRTC bus Kochi–Munnar: ₹150–₹450/person (est.); private cab ₹3,000–₹4,200",
+        "flightNote": "Nearest airport is Kochi (COK), ~110 km away",
+        "dailyFoodEst": "₹450–₹900/person/day (est.)"
+      },
+      "intercityNote": "Nearest rail/air hub is Kochi (Ernakulam/Aluva) — scenic 3.5–4.5 hr hill drive."
+    },
+    {
+      "id": "varanasi",
+      "name": "Varanasi",
+      "state": "Uttar Pradesh",
+      "tagline": "Sacred Ganga ghats, sunrise boats & timeless alleys",
+      "accent": "slate",
+      "lat": 25.3176,
+      "lng": 82.9739,
+      "bestMonths": "October – March",
+      "idealDays": "2–3 days",
+      "tags": ["Spirituality", "Culture", "Heritage", "Food"],
+      "aliases": ["varanasi", "banaras", "kashi", "ganga aarti", "sarnath", "dashashwamedh"],
+      "highlights": [
+        {
+          "name": "Dashashwamedh Ghat (Ganga Aarti)",
+          "category": "Ghat",
+          "lat": 25.3068,
+          "lng": 83.0103,
+          "approxEntryINR": "Free (boat extra)",
+          "shortNote": "Famous evening lamp ceremony along the sacred riverfront."
+        },
+        {
+          "name": "Assi Ghat (Sunrise)",
+          "category": "Ghat",
+          "lat": 25.2895,
+          "lng": 83.0067,
+          "approxEntryINR": "Free",
+          "shortNote": "Morning music, yoga, and classic sunrise boat launch."
+        },
+        {
+          "name": "Kashi Vishwanath Corridor",
+          "category": "Temple",
+          "lat": 25.3109,
+          "lng": 83.0107,
+          "approxEntryINR": "Free darshan",
+          "shortNote": "Check official mobile/bag locker rules before visiting."
+        },
+        {
+          "name": "Sarnath",
+          "category": "Heritage",
+          "lat": 25.3763,
+          "lng": 83.0227,
+          "approxEntryINR": "₹25–₹300 (est.)",
+          "shortNote": "Serene Buddhist pilgrimage site just outside Varanasi city."
+        },
+        {
+          "name": "Banaras Hindu University (BHU)",
+          "category": "Campus",
+          "lat": 25.2677,
+          "lng": 82.9913,
+          "approxEntryINR": "Free",
+          "shortNote": "Tree-lined campus housing the New Vishwanath Temple."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Varanasi",
+          "tier": "Budget",
+          "area": "Bangali Tola (near Dashashwamedh Ghat)",
+          "address": "D 29/11, Bangali Tola Rd, Bangali Tola, Varanasi, Uttar Pradesh 221001",
+          "approxNightlyINR": "₹500–₹1,200/night",
+          "minINR": 500,
+          "maxINR": 1200,
+          "note": "Central old-city hostel within walking distance of the main ghats."
+        },
+        {
+          "name": "Moustache Varanasi",
+          "tier": "Mid-Range",
+          "area": "Assi Ghat / Dumrao Bagh",
+          "address": "B-1/128-23, Dumrao Bagh Colony, Assi–Lanka Rd, near Ram Janki Temple, Varanasi, UP 221005",
+          "approxNightlyINR": "₹1,200–₹2,800/night",
+          "minINR": 1200,
+          "maxINR": 2800,
+          "note": "Calmer stay near Assi Ghat with dorms & clean private rooms."
+        },
+        {
+          "name": "BrijRama Palace",
+          "tier": "Comfort",
+          "area": "Darbhanga Ghat (riverfront)",
+          "address": "Darbhanga Ghat, Dashashwamedh, Bangali Tola, Varanasi, Uttar Pradesh 221001",
+          "approxNightlyINR": "₹18,000–₹35,000/night",
+          "minINR": 18000,
+          "maxINR": 35000,
+          "note": "Historic 18th-century palace hotel directly on the Ganges."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Kachori Sabzi & Jalebi",
+          "specialty": "Banarasi breakfast",
+          "approxMealINR": "₹60–₹150/person"
+        },
+        {
+          "name": "Banarasi Lassi & Tamatar Chaat",
+          "specialty": "Evening street food",
+          "approxMealINR": "₹70–₹180/person"
+        },
+        {
+          "name": "Assi Ghat Cafés",
+          "specialty": "Calm meal & coffee",
+          "approxMealINR": "₹250–₹550/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Walking in old lanes, e-rickshaws, autos & river boats",
+        "approxDailyINR": "₹300–₹800/day (est.); boat rides negotiated",
+        "tip": "Agree on boat fares upfront before boarding and pack light for narrow ghat lanes."
+      },
+      "travelExpenses": {
+        "trainNote": "Sleeper/3AC from Delhi or Kolkata: ₹400–₹1,800/person (est., verify on IRCTC)",
+        "busNote": "Interstate buses from Lucknow/Prayagraj: ₹250–₹800/person (est.)",
+        "flightNote": "Flights to VNS Airport: ₹2,800–₹7,500+ one-way (est.)",
+        "dailyFoodEst": "₹350–₹750/person/day (est.)"
+      },
+      "intercityNote": "Well connected via Varanasi Junction (BSB), DDU Jn, and Lal Bahadur Shastri Airport (VNS)."
+    },
+    {
+      "id": "manali",
+      "name": "Manali",
+      "state": "Himachal Pradesh",
+      "tagline": "Pine valleys, Himalayan peaks, cafés & snow adventures",
+      "accent": "slate",
+      "lat": 32.2432,
+      "lng": 77.1892,
+      "bestMonths": "October – June",
+      "idealDays": "3–5 days",
+      "tags": ["Hills", "Snow", "Adventure", "Friends"],
+      "aliases": ["manali", "himachal", "solang", "old manali", "hadimba", "rohtang", "sissu"],
+      "highlights": [
+        {
+          "name": "Hadimba Devi Temple",
+          "category": "Temple",
+          "lat": 32.2484,
+          "lng": 77.1806,
+          "approxEntryINR": "Free entry",
+          "shortNote": "Wooden pagoda-style temple nestled in tall cedar forest."
+        },
+        {
+          "name": "Old Manali Village & Cafés",
+          "category": "Culture",
+          "lat": 32.2564,
+          "lng": 77.1822,
+          "approxEntryINR": "Free walk",
+          "shortNote": "Laid-back riverside bridge, wooden houses, and mountain cafés."
+        },
+        {
+          "name": "Solang Valley",
+          "category": "Adventure",
+          "lat": 32.3161,
+          "lng": 77.1573,
+          "approxEntryINR": "Free (activities extra)",
+          "shortNote": "Scenic valley for snow views, ropeway, or adventure sports in season."
+        },
+        {
+          "name": "Jogini Waterfall Hike",
+          "category": "Nature",
+          "lat": 32.263,
+          "lng": 77.1947,
+          "approxEntryINR": "Free trail",
+          "shortNote": "Moderate forest walk starting near Vashisht village."
+        },
+        {
+          "name": "Atal Tunnel & Sissu (Day Trip)",
+          "category": "Viewpoint",
+          "lat": 32.4783,
+          "lng": 77.1235,
+          "approxEntryINR": "Cab/weather dependent",
+          "shortNote": "Dramatic Lahaul valley views beyond the tunnel; verify winter road status."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Old Manali (Goshal Rd)",
+          "tier": "Budget",
+          "area": "Old Manali",
+          "address": "New Manu Temple Road, via Clubhouse side, Old Manali, Himachal Pradesh 175131",
+          "approxNightlyINR": "₹600–₹1,500/night",
+          "minINR": 600,
+          "maxINR": 1500,
+          "note": "Famous backpacker stay in Old Manali. Ask about room heaters in winter."
+        },
+        {
+          "name": "Johnson Lodge & Spa",
+          "tier": "Mid-Range",
+          "area": "Circuit House Road, Siyal",
+          "address": "Circuit House Road, Siyal, Manali, Himachal Pradesh 175131",
+          "approxNightlyINR": "₹3,500–₹6,500/night",
+          "minINR": 3500,
+          "maxINR": 6500,
+          "note": "Classic mountain lodge near Mall Road & Hadimba side with well-known café."
+        },
+        {
+          "name": "The Himalayan Manali",
+          "tier": "Comfort",
+          "area": "Hadimba Temple Road, Siyal",
+          "address": "Hadimba Temple Road, Siyal, Kullu Valley, Manali, Himachal Pradesh 175131",
+          "approxNightlyINR": "₹9,000–₹18,000/night",
+          "minINR": 9000,
+          "maxINR": 18000,
+          "note": "Iconic stone-castle style boutique resort surrounded by apple orchards."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Himachali Siddu & Local Thali",
+          "specialty": "Steamed mountain dish",
+          "approxMealINR": "₹150–₹350/person"
+        },
+        {
+          "name": "Old Manali Riverside Cafés",
+          "specialty": "Soups, wood-fired bites & coffee",
+          "approxMealINR": "₹300–₹700/person"
+        },
+        {
+          "name": "Mall Road Momos & Hot Tea",
+          "specialty": "Evening street snack",
+          "approxMealINR": "₹80–₹200/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Local union cabs, autos, or seasonal scooter rentals",
+        "approxDailyINR": "₹1,500–₹3,500/day sightseeing cab (est.)",
+        "tip": "Always check road advisories before heading toward snow passes or Atal Tunnel."
+      },
+      "travelExpenses": {
+        "trainNote": "No direct railway station; nearest broad-gauge rail is Chandigarh (~8–9 hrs bus)",
+        "busNote": "Overnight Volvo/HRTC from Delhi or Chandigarh: ₹800–₹2,200/person (est.)",
+        "flightNote": "Bhuntar (KUU) flights are limited & higher-priced; Delhi+Volvo is most common",
+        "dailyFoodEst": "₹500–₹1,100/person/day (est.)"
+      },
+      "intercityNote": "Typically reached by overnight Volvo/HRTC buses from Delhi or Chandigarh."
+    },
+    {
+      "id": "ooty",
+      "name": "Ooty",
+      "state": "Tamil Nadu",
+      "tagline": "Queen of the Nilgiris — toy train, gardens & lakes",
+      "accent": "slate",
+      "lat": 11.4102,
+      "lng": 76.695,
+      "bestMonths": "October – June",
+      "idealDays": "2–3 days",
+      "tags": ["Hills", "Family", "Nature", "Relaxed"],
+      "aliases": ["ooty", "udhagamandalam", "nilgiris", "coonoor", "doddabetta", "toy train"],
+      "highlights": [
+        {
+          "name": "Government Botanical Garden",
+          "category": "Garden",
+          "lat": 11.4184,
+          "lng": 76.7115,
+          "approxEntryINR": "₹50–₹100 (est.)",
+          "shortNote": "Terraced lawns, glasshouse, and ancient fossil tree."
+        },
+        {
+          "name": "Doddabetta Peak",
+          "category": "Viewpoint",
+          "lat": 11.4009,
+          "lng": 76.7358,
+          "approxEntryINR": "₹20–₹50 (est.)",
+          "shortNote": "Highest Nilgiri peak — go early for clearer cloud views."
+        },
+        {
+          "name": "Ooty Lake & Boathouse",
+          "category": "Lake",
+          "lat": 11.4058,
+          "lng": 76.6914,
+          "approxEntryINR": "₹20–₹50 (boating extra)",
+          "shortNote": "Popular family stop surrounded by eucalyptus trees."
+        },
+        {
+          "name": "Nilgiri Mountain Railway (Toy Train)",
+          "category": "Experience",
+          "lat": 11.4044,
+          "lng": 76.6948,
+          "approxEntryINR": "Check IRCTC for fares",
+          "shortNote": "UNESCO heritage toy train — book early on IRCTC during peak months."
+        },
+        {
+          "name": "Pine Forest & Pykara Falls",
+          "category": "Nature",
+          "lat": 11.4416,
+          "lng": 76.6095,
+          "approxEntryINR": "₹20–₹50 (est.)",
+          "shortNote": "Quiet scenic drive on the Gudalur side of Ooty."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Ooty (Fern Hill)",
+          "tier": "Budget",
+          "area": "Fern Hill",
+          "address": "Minerva House, 217 Dasaprakash Rd, Opp. Nizam School, Fern Hill, Ooty, TN 643001",
+          "approxNightlyINR": "₹650–₹1,500/night",
+          "minINR": 650,
+          "maxINR": 1500,
+          "note": "Cozy hostel in Fern Hill with valley lawn and mountain views. Verify live rate."
+        },
+        {
+          "name": "Sterling Ooty Fern Hill",
+          "tier": "Mid-Range",
+          "area": "Fern Hill",
+          "address": "#73, Kundah House Road, Fern Hill, Ooty, Tamil Nadu 643004",
+          "approxNightlyINR": "₹4,000–₹7,500/night",
+          "minINR": 4000,
+          "maxINR": 7500,
+          "note": "Family-friendly resort overlooking Ooty slopes and Fern Hill."
+        },
+        {
+          "name": "Savoy, Ooty – IHCL SeleQtions",
+          "tier": "Comfort",
+          "area": "Sylks Road",
+          "address": "77, Sylks Road, Ooty, Tamil Nadu 643001",
+          "approxNightlyINR": "₹12,000–₹24,000/night",
+          "minINR": 12000,
+          "maxINR": 24000,
+          "note": "Historic Taj/IHCL colonial-era heritage retreat established in the 1800s."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "South Indian Breakfast (Idli, Dosa, Coffee)",
+          "specialty": "Classic morning meal",
+          "approxMealINR": "₹100–₹220/person"
+        },
+        {
+          "name": "Nilgiri Homemade Chocolates & Varkey",
+          "specialty": "Local bakery snack",
+          "approxMealINR": "₹120–₹300/pack"
+        },
+        {
+          "name": "Charing Cross Bakeries & Cafés",
+          "specialty": "Evening warm drinks",
+          "approxMealINR": "₹250–₹500/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Local TNSTC buses, autos, or day sightseeing cab",
+        "approxDailyINR": "₹1,500–₹2,600/day cab (est.); buses low-cost",
+        "tip": "Summer weekends get busy — start sightseeing before 9 AM."
+      },
+      "travelExpenses": {
+        "trainNote": "Train to Coimbatore/Mettupalayam, then Nilgiri toy train (check IRCTC fares)",
+        "busNote": "TNSTC/private bus from Bengaluru/Mysuru/Coimbatore: ₹250–₹1,200/person (est.)",
+        "flightNote": "Nearest airport is Coimbatore (CJB), ~88 km away",
+        "dailyFoodEst": "₹400–₹850/person/day (est.)"
+      },
+      "intercityNote": "Nearest rail/air hub is Coimbatore (CJB), climbing via Mettupalayam."
+    },
+    {
+      "id": "kodaikanal",
+      "name": "Kodaikanal",
+      "state": "Tamil Nadu",
+      "tagline": "Princess of Hill Stations — misty lake, pine forest & cliff walks",
+      "accent": "slate",
+      "lat": 10.2381,
+      "lng": 77.4892,
+      "bestMonths": "October – May",
+      "idealDays": "2–3 days",
+      "tags": ["Hills", "Nature", "Couple", "Relaxed"],
+      "aliases": ["kodaikanal", "kodai", "coaker", "pillar rocks", "berijam"],
+      "highlights": [
+        {
+          "name": "Kodaikanal Lake",
+          "category": "Lake",
+          "lat": 10.2345,
+          "lng": 77.4867,
+          "approxEntryINR": "Free walk (boating/cycling extra)",
+          "shortNote": "Star-shaped hill lake ideal for morning cycling and pedal boating."
+        },
+        {
+          "name": "Coaker's Walk",
+          "category": "Viewpoint",
+          "lat": 10.231,
+          "lng": 77.493,
+          "approxEntryINR": "₹20–₹50 (est.)",
+          "shortNote": "Scenic cliffside walkway with sweeping cloud-valley views."
+        },
+        {
+          "name": "Pillar Rocks",
+          "category": "Viewpoint",
+          "lat": 10.2133,
+          "lng": 77.4658,
+          "approxEntryINR": "₹20–₹50 (est.)",
+          "shortNote": "Three towering granite rock pillars rising above mist-filled gorges."
+        },
+        {
+          "name": "Bryant Park",
+          "category": "Garden",
+          "lat": 10.2319,
+          "lng": 77.4908,
+          "approxEntryINR": "₹30–₹60 (est.)",
+          "shortNote": "Botanical hillside garden near the lake with seasonal flower shows."
+        },
+        {
+          "name": "Pine Forest & Guna Caves",
+          "category": "Nature",
+          "lat": 10.2189,
+          "lng": 77.4601,
+          "approxEntryINR": "₹20–₹50 (est.)",
+          "shortNote": "Quiet towering pine groves and dramatic cave viewpoint."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Zostel Kodaikanal",
+          "tier": "Budget",
+          "area": "Sivanadi Road",
+          "address": "Sunnydale Bungalow, Sivanadi Road, Kodaikanal, Tamil Nadu 624101",
+          "approxNightlyINR": "₹650–₹1,500/night",
+          "minINR": 650,
+          "maxINR": 1500,
+          "note": "Well-known hillside backpacker hostel close to town viewpoints. Verify live rate."
+        },
+        {
+          "name": "Sterling Kodai Lake",
+          "tier": "Mid-Range",
+          "area": "Gymkhana Road, near Lake",
+          "address": "44, Gymkhana Road, New Kodai Lake, near Brindavan School, Kodaikanal, TN 624101",
+          "approxNightlyINR": "₹4,200–₹8,000/night",
+          "minINR": 4200,
+          "maxINR": 8000,
+          "note": "Family-friendly lakeside resort with spacious lawns and mountain air."
+        },
+        {
+          "name": "The Carlton Kodaikanal",
+          "tier": "Comfort",
+          "area": "Lake Road",
+          "address": "Lake Road, Kodaikanal, Tamil Nadu 624101",
+          "approxNightlyINR": "₹12,000–₹24,000/night",
+          "minINR": 12000,
+          "maxINR": 24000,
+          "note": "Historic lakeside 5-star retreat right on Kodaikanal Lake Road."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Hot South Indian Tiffin & Filter Coffee",
+          "specialty": "Morning hill breakfast",
+          "approxMealINR": "₹100–₹220/person"
+        },
+        {
+          "name": "Homemade Chocolates & Pastry Bakeries",
+          "specialty": "Kodai specialty",
+          "approxMealINR": "₹120–₹300/pack"
+        },
+        {
+          "name": "Lake Road Cafés & Comfort Bowls",
+          "specialty": "Evening warm meal",
+          "approxMealINR": "₹250–₹550/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Local autos, sightseeing cabs, or cycles around the lake",
+        "approxDailyINR": "₹1,600–₹2,800/day cab (est.)",
+        "tip": "Start early for Pillar Rocks & Coaker's Walk before afternoon fog rolls in."
+      },
+      "travelExpenses": {
+        "trainNote": "Nearest railway station is Kodai Road (~80 km uphill drive)",
+        "busNote": "TNSTC/private bus from Madurai, Chennai, or Bengaluru: ₹250–₹1,400/person (est.)",
+        "flightNote": "Nearest airport is Madurai (IXM), ~120 km away",
+        "dailyFoodEst": "₹400–₹900/person/day (est.)"
+      },
+      "intercityNote": "Nearest hubs are Kodai Road station and Madurai city (~3–3.5 hrs drive)."
+    },
+    {
+      "id": "madurai",
+      "name": "Madurai",
+      "state": "Tamil Nadu",
+      "tagline": "Temple city of towering gopurams, heritage palaces & legendary food",
+      "accent": "slate",
+      "lat": 9.9252,
+      "lng": 78.1198,
+      "bestMonths": "October – March",
+      "idealDays": "1–2 days",
+      "tags": ["Spirituality", "Heritage", "Food", "Culture"],
+      "aliases": ["madurai", "meenakshi", "jigarthanda", "temple city"],
+      "highlights": [
+        {
+          "name": "Meenakshi Amman Temple",
+          "category": "Temple",
+          "lat": 9.9195,
+          "lng": 78.1193,
+          "approxEntryINR": "Free general darshan (special queue extra)",
+          "shortNote": "Iconic Dravidian temple with colorful soaring gopurams; check phone/dress rules."
+        },
+        {
+          "name": "Thirumalai Nayakkar Mahal",
+          "category": "Palace",
+          "lat": 9.9153,
+          "lng": 78.1238,
+          "approxEntryINR": "₹20–₹100 (est.)",
+          "shortNote": "17th-century Indo-Saracenic palace famed for giant white stucco pillars."
+        },
+        {
+          "name": "Gandhi Memorial Museum",
+          "category": "Museum",
+          "lat": 9.9301,
+          "lng": 78.1384,
+          "approxEntryINR": "Free entry",
+          "shortNote": "Quiet historic museum housed in the old Rani Mangammal Palace."
+        },
+        {
+          "name": "Alagar Kovil Temple",
+          "category": "Temple",
+          "lat": 10.0751,
+          "lng": 78.2134,
+          "approxEntryINR": "Free entry",
+          "shortNote": "Serene hill-foot temple surrounded by wooded slopes ~21 km northeast."
+        },
+        {
+          "name": "Vandiyur Mariamman Teppakulam",
+          "category": "Heritage",
+          "lat": 9.9094,
+          "lng": 78.1481,
+          "approxEntryINR": "Free",
+          "shortNote": "Historic massive temple tank lit up during festival seasons."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Hotel Supreme Madurai",
+          "tier": "Budget",
+          "area": "Madurai Main (near Temple & Station)",
+          "address": "No. 110, West Perumal Maistry Street, Madurai Main, Madurai, Tamil Nadu 625001",
+          "approxNightlyINR": "₹1,600–₹3,200/night",
+          "minINR": 1600,
+          "maxINR": 3200,
+          "note": "Long-standing hotel walking distance from Madurai Junction and Meenakshi Temple."
+        },
+        {
+          "name": "Courtyard by Marriott Madurai",
+          "tier": "Mid-Range",
+          "area": "Chinna Chokkikulam",
+          "address": "No. 168, Alagar Kovil Main Road, next to Circuit House, Chinna Chokkikulam, Madurai, TN 625002",
+          "approxNightlyINR": "₹5,000–₹9,000/night",
+          "minINR": 5000,
+          "maxINR": 9000,
+          "note": "Modern business & family hotel near Gandhi Museum and quiet northern Madurai."
+        },
+        {
+          "name": "Heritage Madurai",
+          "tier": "Comfort",
+          "area": "Kochadai",
+          "address": "No. 11, Melakkal Main Road, Opp. New Passport Office, Kochadai, Madurai, TN 625016",
+          "approxNightlyINR": "₹8,000–₹15,000/night",
+          "minINR": 8000,
+          "maxINR": 15000,
+          "note": "Lush Geoffrey Bawa–designed heritage resort with private pool villas."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Famous Madurai Jigarthanda",
+          "specialty": "Signature chilled dessert drink",
+          "approxMealINR": "₹60–₹120/glass"
+        },
+        {
+          "name": "Murugan-style Idli, Kari Dosa & Parotta",
+          "specialty": "Classic Madurai dinner",
+          "approxMealINR": "₹150–₹350/person"
+        },
+        {
+          "name": "Traditional Banana-Leaf Meals",
+          "specialty": "Hearty South Indian lunch",
+          "approxMealINR": "₹180–₹320/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Autos, app cabs, and city buses",
+        "approxDailyINR": "₹350–₹900/day (est.)",
+        "tip": "Walk around the Four Chitrai Streets surrounding Meenakshi Temple in the evening."
+      },
+      "travelExpenses": {
+        "trainNote": "Madurai Junction (MDU) is well linked across TN & India: ₹250–₹1,200 (est.)",
+        "busNote": "Frequent SETC/private buses from Chennai, Bengaluru, Kochi: ₹500–₹1,300 (est.)",
+        "flightNote": "Madurai Airport (IXM) links Chennai, Bengaluru, Hyderabad & more",
+        "dailyFoodEst": "₹350–₹750/person/day (est.)"
+      },
+      "intercityNote": "Major hub via Madurai Junction (MDU), Mattuthavani Bus Stand, and Madurai Airport (IXM)."
+    },
+    {
+      "id": "rameswaram",
+      "name": "Rameswaram",
+      "state": "Tamil Nadu",
+      "tagline": "Sacred island town — ocean corridors, Pamban Bridge & Dhanushkodi",
+      "accent": "slate",
+      "lat": 9.2876,
+      "lng": 79.3129,
+      "bestMonths": "October – April",
+      "idealDays": "1–2 days",
+      "tags": ["Spirituality", "Beaches", "Heritage", "Photography"],
+      "aliases": ["rameswaram", "rameshwaram", "dhanushkodi", "pamban", "kalam memorial"],
+      "highlights": [
+        {
+          "name": "Ramanathaswamy Temple",
+          "category": "Temple",
+          "lat": 9.2881,
+          "lng": 79.3174,
+          "approxEntryINR": "Free general entry (theertham bath ticket nominal)",
+          "shortNote": "Famous Jyotirlinga temple with India's longest pillared corridors."
+        },
+        {
+          "name": "Dhanushkodi Ghost Town & Arichal Munai",
+          "category": "Coast",
+          "lat": 9.1526,
+          "lng": 79.4455,
+          "approxEntryINR": "Free road access (verify closing hours)",
+          "shortNote": "Dramatic narrow sandbar where the Bay of Bengal meets the Indian Ocean."
+        },
+        {
+          "name": "Pamban Bridge Viewpoint",
+          "category": "Landmark",
+          "lat": 9.2827,
+          "lng": 79.2225,
+          "approxEntryINR": "Free viewpoint",
+          "shortNote": "Iconic sea bridge connecting mainland India to Rameswaram Island."
+        },
+        {
+          "name": "Dr. A.P.J. Abdul Kalam Memorial",
+          "category": "Museum",
+          "lat": 9.2916,
+          "lng": 79.2951,
+          "approxEntryINR": "Free entry",
+          "shortNote": "Inspiring tribute to the former President & scientist in Pei Karumbu."
+        },
+        {
+          "name": "Agni Theertham Beach",
+          "category": "Beach",
+          "lat": 9.2885,
+          "lng": 79.3204,
+          "approxEntryINR": "Free",
+          "shortNote": "Calm sunrise shoreline directly east of Ramanathaswamy Temple."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Hotel SS Grand Rameswaram",
+          "tier": "Budget",
+          "area": "East Car Street / Temple area",
+          "address": "Madasamy Kovil Street, V.O.C. Nagar, East Car Street area, Rameswaram, TN 623526",
+          "approxNightlyINR": "₹1,400–₹2,800/night",
+          "minINR": 1400,
+          "maxINR": 2800,
+          "note": "Simple clean stay close to the temple streets and local eateries."
+        },
+        {
+          "name": "Daiwik Hotels Rameswaram",
+          "tier": "Mid-Range",
+          "area": "Madurai–Rameswaram NH",
+          "address": "NH 49, Madurai–Rameswaram Highway, near Bus Stand, Rameswaram, TN 623526",
+          "approxNightlyINR": "₹3,800–₹6,800/night",
+          "minINR": 3800,
+          "maxINR": 6800,
+          "note": "Well-regarded vegetarian hotel popular with families and pilgrims."
+        },
+        {
+          "name": "Hyatt Place Rameswaram",
+          "tier": "Comfort",
+          "area": "Madurai–Dhanushkodi NH Road",
+          "address": "Madurai–Dhanushkodi NH Road (off NH 87), Rameswaram, Tamil Nadu 623526",
+          "approxNightlyINR": "₹6,500–₹12,000/night",
+          "minINR": 6500,
+          "maxINR": 12000,
+          "note": "Contemporary full-service hotel with pool and easy Dhanushkodi highway access."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "South Indian Vegetarian Thali",
+          "specialty": "Temple-town staple",
+          "approxMealINR": "₹120–₹260/person"
+        },
+        {
+          "name": "Fresh Seafood (outside temple zone)",
+          "specialty": "Coastal island specialty",
+          "approxMealINR": "₹250–₹500/person"
+        },
+        {
+          "name": "Filter Coffee & Evening Tiffin",
+          "specialty": "Quick refreshment",
+          "approxMealINR": "₹70–₹150/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Autos, local buses to Dhanushkodi, or half-day cab",
+        "approxDailyINR": "₹600–₹1,800/day (est.)",
+        "tip": "Dhanushkodi closes before dusk — plan it early morning or mid-afternoon."
+      },
+      "travelExpenses": {
+        "trainNote": "Direct/connecting trains via Madurai: ₹250–₹1,200/person (est., verify IRCTC)",
+        "busNote": "Overnight buses from Chennai (~10–11 hrs) or Madurai (~3.5 hrs): ₹200–₹1,200",
+        "flightNote": "Nearest airport is Madurai (IXM), ~170 km away",
+        "dailyFoodEst": "₹300–₹700/person/day (est.)"
+      },
+      "intercityNote": "Connected via Rameswaram (RMM) railway line and NH-87 highway from Madurai."
+    },
+    {
+      "id": "kanyakumari",
+      "name": "Kanyakumari",
+      "state": "Tamil Nadu",
+      "tagline": "India's southern tip — three oceans, sunrise & rock memorial",
+      "accent": "slate",
+      "lat": 8.0883,
+      "lng": 77.5385,
+      "bestMonths": "October – March",
+      "idealDays": "1–2 days",
+      "tags": ["Beaches", "Spirituality", "Sunrise", "Family"],
+      "aliases": ["kanyakumari", "kanniyakumari", "vivekananda", "triveni sangam", "thiruvalluvar"],
+      "highlights": [
+        {
+          "name": "Vivekananda Rock Memorial",
+          "category": "Landmark",
+          "lat": 8.0781,
+          "lng": 77.5554,
+          "approxEntryINR": "₹75–₹300 ferry + entry (est.)",
+          "shortNote": "Iconic offshore island memorial reached by Poompuhar ferry service."
+        },
+        {
+          "name": "Thiruvalluvar Statue",
+          "category": "Monument",
+          "lat": 8.0778,
+          "lng": 77.554,
+          "approxEntryINR": "Included / nominal ferry add-on",
+          "shortNote": "133-foot granite statue honoring the classical Tamil poet-philosopher."
+        },
+        {
+          "name": "Triveni Sangam & Sunrise Point",
+          "category": "Coast",
+          "lat": 8.0788,
+          "lng": 77.5523,
+          "approxEntryINR": "Free",
+          "shortNote": "Confluence of the Arabian Sea, Indian Ocean, and Bay of Bengal."
+        },
+        {
+          "name": "Bhagavathy Amman Temple",
+          "category": "Temple",
+          "lat": 8.0786,
+          "lng": 77.5512,
+          "approxEntryINR": "Free entry",
+          "shortNote": "Ancient seaside Shakti temple steps from the Sangam shore."
+        },
+        {
+          "name": "Sunset Viewpoint (Kovalam Rd)",
+          "category": "Viewpoint",
+          "lat": 8.0793,
+          "lng": 77.5413,
+          "approxEntryINR": "Free",
+          "shortNote": "Best spot to watch both sun and moonrise over the ocean horizon."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Hotel Sea View Kanyakumari",
+          "tier": "Budget",
+          "area": "East Car Street",
+          "address": "East Car Street, Kanyakumari, Tamil Nadu 629702",
+          "approxNightlyINR": "₹1,800–₹3,500/night",
+          "minINR": 1800,
+          "maxINR": 3500,
+          "note": "Walkable to ferry jetty, sunrise point, and beach road. Verify live rate."
+        },
+        {
+          "name": "The Seashore Hotel",
+          "tier": "Mid-Range",
+          "area": "East Car Street",
+          "address": "2/12, East Car Street, Kanyakumari, Tamil Nadu 629702",
+          "approxNightlyINR": "₹3,500–₹6,500/night",
+          "minINR": 3500,
+          "maxINR": 6500,
+          "note": "Popular ocean-facing stay right by the sunrise & temple district."
+        },
+        {
+          "name": "Annai Resorts & Spa",
+          "tier": "Comfort",
+          "area": "Kovalam Road (Sunset Point)",
+          "address": "Kovalam Road (Beach Road), near Sunset Point, Kanyakumari, TN 629702",
+          "approxNightlyINR": "₹5,500–₹11,000/night",
+          "minINR": 5500,
+          "maxINR": 11000,
+          "note": "Relaxed seaside resort close to Sunset Point with pool and gardens."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Coastal Fish Curry & Appam",
+          "specialty": "Southern coastal meal",
+          "approxMealINR": "₹200–₹450/person"
+        },
+        {
+          "name": "South Indian Vegetarian Meals",
+          "specialty": "East Car Street eateries",
+          "approxMealINR": "₹120–₹260/person"
+        },
+        {
+          "name": "Beachside Tea & Banana Chips",
+          "specialty": "Sunset snack",
+          "approxMealINR": "₹60–₹140/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Walking near jetty, autos, and local buses",
+        "approxDailyINR": "₹300–₹900/day (est.)",
+        "tip": "Arrive early for the ferry queue to Vivekananda Rock Memorial — check sea conditions."
+      },
+      "travelExpenses": {
+        "trainNote": "Kanyakumari (CAPE) direct trains from Chennai/Trivandrum/Mumbai: ₹200–₹1,400 (est.)",
+        "busNote": "Frequent buses from Thiruvananthapuram (~2.5 hrs) & Madurai (~4.5 hrs): ₹150–₹900",
+        "flightNote": "Nearest airport is Thiruvananthapuram (TRV), ~90 km away",
+        "dailyFoodEst": "₹350–₹750/person/day (est.)"
+      },
+      "intercityNote": "Connected via Kanyakumari (CAPE) railway station and NH-44 southern terminus."
+    },
+    {
+      "id": "mahabalipuram",
+      "name": "Mahabalipuram",
+      "state": "Tamil Nadu",
+      "tagline": "UNESCO sea-shore rock temples, caves & breezy ECR beaches",
+      "accent": "slate",
+      "lat": 12.6208,
+      "lng": 80.1945,
+      "bestMonths": "November – February",
+      "idealDays": "1–2 days",
+      "tags": ["Heritage", "Beaches", "Photography", "Relaxed"],
+      "aliases": ["mahabalipuram", "mamallapuram", "shore temple", "five rathas", "ecr"],
+      "highlights": [
+        {
+          "name": "Shore Temple",
+          "category": "Heritage",
+          "lat": 12.6164,
+          "lng": 80.1993,
+          "approxEntryINR": "₹40–₹600 (est.; combined UNESCO ticket)",
+          "shortNote": "Iconic 8th-century granite temple facing the Bay of Bengal at sunrise."
+        },
+        {
+          "name": "Pancha Rathas (Five Rathas)",
+          "category": "Heritage",
+          "lat": 12.6087,
+          "lng": 80.1897,
+          "approxEntryINR": "Included with ASI Shore Temple ticket",
+          "shortNote": "Five monolithic rock-cut chariots sculpted by the Pallavas."
+        },
+        {
+          "name": "Arjuna's Penance (Descent of the Ganges)",
+          "category": "Monument",
+          "lat": 12.6176,
+          "lng": 80.193,
+          "approxEntryINR": "Free open-air view",
+          "shortNote": "Monumental open-air bas-relief carving in the center of town."
+        },
+        {
+          "name": "Krishna's Butterball",
+          "category": "Landmark",
+          "lat": 12.6191,
+          "lng": 80.1924,
+          "approxEntryINR": "Free park entry (verify timings)",
+          "shortNote": "Massive balancing granite boulder resting on a smooth slope."
+        },
+        {
+          "name": "Mahabalipuram Beach & Lighthouse",
+          "category": "Beach",
+          "lat": 12.6174,
+          "lng": 80.1904,
+          "approxEntryINR": "Beach free (lighthouse nominal)",
+          "shortNote": "Climb the historic lighthouse for panoramic coastal & temple views."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Hotel Mamalla Heritage",
+          "tier": "Budget",
+          "area": "East Raja Street, Town Center",
+          "address": "No. 104, East Raja Street, Fisherman Colony, Mamallapuram, Tamil Nadu 603104",
+          "approxNightlyINR": "₹2,000–₹3,800/night",
+          "minINR": 2000,
+          "maxINR": 3800,
+          "note": "Walkable to Shore Temple, cafés, and main heritage monuments. Verify live rate."
+        },
+        {
+          "name": "Grande Bay Resort & Spa",
+          "tier": "Mid-Range",
+          "area": "Kovalam Road, off ECR",
+          "address": "Off ECR, Kovalam Road, Tsunami Nagar, Mamallapuram, Tamil Nadu 603104",
+          "approxNightlyINR": "₹5,500–₹10,500/night",
+          "minINR": 5500,
+          "maxINR": 10500,
+          "note": "Boutique coastal resort with pool just north of town center."
+        },
+        {
+          "name": "Taj Fisherman's Cove Resort & Spa",
+          "tier": "Comfort",
+          "area": "Covelong Beach (ECR)",
+          "address": "Covelong Beach, Kovalam, Kancheepuram District, Chennai, Tamil Nadu 603112",
+          "approxNightlyINR": "₹14,000–₹28,000/night",
+          "minINR": 14000,
+          "maxINR": 28000,
+          "note": "Luxury seafront Taj resort along ECR between Chennai and Mahabalipuram."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Fresh Coastal Seafood Grill",
+          "specialty": "Beachside cafés",
+          "approxMealINR": "₹350–₹800/person"
+        },
+        {
+          "name": "South Indian Tiffin & Filter Coffee",
+          "specialty": "Town center breakfast",
+          "approxMealINR": "₹100–₹220/person"
+        },
+        {
+          "name": "Othavadai Street Cafés",
+          "specialty": "Relaxed lunch & juices",
+          "approxMealINR": "₹250–₹500/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Walking in town, autos, or rented cycles/scooters",
+        "approxDailyINR": "₹300–₹800/day (est.)",
+        "tip": "Buy the single combined ASI ticket once for Shore Temple & Five Rathas."
+      },
+      "travelExpenses": {
+        "trainNote": "Nearest railway stations are Chengalpattu (~30 km) and Chennai",
+        "busNote": "Frequent MTC/TNSTC buses from Chennai (ECR): ₹50–₹180/person (est.)",
+        "flightNote": "Nearest airport is Chennai (MAA), ~55 km away via ECR",
+        "dailyFoodEst": "₹400–₹950/person/day (est.)"
+      },
+      "intercityNote": "Scenic 1.5 hr drive south of Chennai along the East Coast Road (ECR)."
+    },
+    {
+      "id": "pondicherry",
+      "name": "Pondicherry",
+      "state": "Puducherry",
+      "tagline": "French Quarter streets, serene beaches, cafés & Auroville",
+      "accent": "slate",
+      "lat": 11.9416,
+      "lng": 79.8083,
+      "bestMonths": "October – March",
+      "idealDays": "2–3 days",
+      "tags": ["Beaches", "Heritage", "Cafés", "Friends"],
+      "aliases": ["pondicherry", "puducherry", "pondy", "white town", "auroville", "rock beach", "paradise beach"],
+      "highlights": [
+        {
+          "name": "White Town (French Quarter)",
+          "category": "Heritage",
+          "lat": 11.9306,
+          "lng": 79.8351,
+          "approxEntryINR": "Free walk",
+          "shortNote": "Mustard-yellow colonial lanes, bougainvillea villas, and boutique cafés."
+        },
+        {
+          "name": "Rock Beach (Promenade)",
+          "category": "Beach",
+          "lat": 11.9316,
+          "lng": 79.8364,
+          "approxEntryINR": "Free",
+          "shortNote": "Iconic car-free seaside promenade; best at sunrise or after 6 PM."
+        },
+        {
+          "name": "Sri Aurobindo Ashram",
+          "category": "Spirituality",
+          "lat": 11.9367,
+          "lng": 79.8344,
+          "approxEntryINR": "Free entry",
+          "shortNote": "Quiet historic spiritual center; verify visiting hours & dress rules."
+        },
+        {
+          "name": "Auroville Visitors Centre & Matrimandir Viewpoint",
+          "category": "Culture",
+          "lat": 11.997,
+          "lng": 79.8116,
+          "approxEntryINR": "Free viewpoint pass (register early for inside)",
+          "shortNote": "Shaded forest trail leading to the golden Matrimandir viewing point."
+        },
+        {
+          "name": "Serenity Beach",
+          "category": "Beach",
+          "lat": 11.9718,
+          "lng": 79.8442,
+          "approxEntryINR": "Free",
+          "shortNote": "Relaxed northern surf beach with stone pier and seaside cafés."
+        },
+        {
+          "name": "Paradise Beach (Chunnambar Boat House)",
+          "category": "Beach",
+          "lat": 11.8742,
+          "lng": 79.8211,
+          "approxEntryINR": "₹300–₹450/person boat + entry (est.)",
+          "shortNote": "Sandy island beach reached by a short backwater ferry ride."
+        }
+      ],
+      "recommendedStays": [
+        {
+          "name": "Micasa Hostels Pondicherry",
+          "tier": "Budget",
+          "area": "M.G. Road, near Railway Station",
+          "address": "No. 461, 1st Floor, Mahatma Gandhi Road, Puducherry 605001",
+          "approxNightlyINR": "₹600–₹1,400/night",
+          "minINR": 600,
+          "maxINR": 1400,
+          "note": "Clean, social hostel right near Pondicherry Railway Station & White Town. Verify December surge rates."
+        },
+        {
+          "name": "Accord Puducherry",
+          "tier": "Mid-Range",
+          "area": "Thilagar Nagar / Ellaipillaichavady",
+          "address": "No. 1, Thilagar Nagar, Ellaipillaichavady, Puducherry 605009",
+          "approxNightlyINR": "₹4,000–₹7,500/night",
+          "minINR": 4000,
+          "maxINR": 7500,
+          "note": "Comfortable full-service hotel with pool, popular with families and larger groups."
+        },
+        {
+          "name": "Villa Shanti",
+          "tier": "Comfort",
+          "area": "White Town (Rue Suffren)",
+          "address": "14, Rue Suffren, White Town, Puducherry 605001",
+          "approxNightlyINR": "₹8,500–₹16,000/night",
+          "minINR": 8500,
+          "maxINR": 16000,
+          "note": "Acclaimed boutique heritage villa hotel right in the heart of White Town."
+        }
+      ],
+      "foodAndCafes": [
+        {
+          "name": "Baker Street (Bussy Street)",
+          "specialty": "French bakery, croissants & coffee",
+          "approxMealINR": "₹180–₹350/person"
+        },
+        {
+          "name": "Café des Arts (Rue Suffren)",
+          "specialty": "Courtyard brunch, crepes & sandwiches",
+          "approxMealINR": "₹300–₹550/person"
+        },
+        {
+          "name": "Surguru (Mission Street)",
+          "specialty": "Classic budget South Indian meals & dosa",
+          "approxMealINR": "₹150–₹300/person"
+        }
+      ],
+      "localTransport": {
+        "mode": "Scooter rentals (license required), autos, or bicycles in White Town",
+        "approxDailyINR": "₹350–₹600/day per scooter + fuel (est.)",
+        "tip": "For 5 people, rent 2–3 scooters (if licensed) or take shared autos/cab for Auroville & Paradise Beach."
+      },
+      "travelExpenses": {
+        "trainNote": "Trains to Puducherry (PDY) or Villupuram Jn (~35 km): ₹150–₹900/person (est.)",
+        "busNote": "Frequent TNSTC/PRTC/private buses from Chennai (~3.5 hrs): ₹180–₹600/person (est.)",
+        "flightNote": "Nearest major airport is Chennai (MAA), ~150 km away via ECR",
+        "dailyFoodEst": "₹450–₹950/person/day (est.)"
+      },
+      "intercityNote": "Easily reached via ECR bus/cab from Chennai (~3.5 hrs) or Puducherry Railway Station (PDY)."
+    }
+  ]
+}

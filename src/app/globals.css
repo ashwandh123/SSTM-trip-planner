@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #d9e4df;
+  --color-foreground: #182825;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: linear-gradient(135deg, #cfdfd8 0%, #dde6df 48%, #cfe0db 100%);
+  background-attachment: fixed;
+  color: #182825;
+}
+
+/* Clean Markdown styling inside SSTM chat bubbles */
+.chat-markdown p {
+  margin: 0 0 0.5rem;
+}
+.chat-markdown p:last-child {
+  margin-bottom: 0;
+}
+.chat-markdown strong {
+  font-weight: 700;
+  color: #13312e;
+}
+.chat-markdown ul,
+.chat-markdown ol {
+  margin: 0.35rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
+.chat-markdown ul {
+  list-style-type: disc;
+}
+.chat-markdown ol {
+  list-style-type: decimal;
+}
+.chat-markdown li {
+  margin-bottom: 0.25rem;
+}
+.chat-markdown h1,
+.chat-markdown h2,
+.chat-markdown h3,
+.chat-markdown h4 {
+  font-weight: 700;
+  color: #13312e;
+  margin: 0.65rem 0 0.25rem;
+}
+.chat-markdown a {
+  color: #b54d27;
+  text-decoration: underline;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle sage scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #d4e0da;
+}
+::-webkit-scrollbar-thumb {
+  background: #8aa39a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #648278;
+}
+
+/* Keep Leaflet crisp in natural colors beneath our Forest Teal header */
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+  background: #dce6e1;
+}
+.leaflet-popup-content-wrapper {
+  background: #f4f1ea;
+  color: #182825;
+  border: 1px solid #c3cfc8;
+}
+.leaflet-popup-tip {
+  background: #f4f1ea;
+}
