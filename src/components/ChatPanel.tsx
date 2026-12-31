@@ -789,10 +789,6 @@ export default function ChatPanel() {
                 <h2 className="text-lg font-extrabold tracking-tight text-[#182825] sm:text-xl">
                   AI Trip Planner
                 </h2>
-                <p className="text-xs text-[#475b56]">
-                  Each panel scrolls independently — chat on the left, browse
-                  your full itinerary on the right.
-                </p>
               </div>
               <div className="flex items-center gap-2">
                 {activeItinerary && (
