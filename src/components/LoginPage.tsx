@@ -97,10 +97,10 @@ export default function LoginPage({
             </div>
 
             <h2 className="mt-8 text-2xl font-bold leading-snug tracking-tight">
-              Plan smarter trips across India and split every rupee privately.
+              Plan smarter trips across India.
             </h2>
             <p className="mt-2.5 text-xs leading-relaxed text-[#d7e8e3]">
-              AI itineraries, stays, maps, weather &amp; private bill splitting.
+              AI itineraries, stays, maps, weather &amp;
             </p>
 
             <ul className="mt-6 space-y-3 text-xs text-[#edf5f2]">
