@@ -100,7 +100,7 @@ export default function LoginPage({
               Plan smarter trips across India.
             </h2>
             <p className="mt-2.5 text-xs leading-relaxed text-[#d7e8e3]">
-              AI itineraries, stays, maps, weather &amp;
+              AI itineraries, stays, maps and weather.
             </p>
 
             <ul className="mt-6 space-y-3 text-xs text-[#edf5f2]">
