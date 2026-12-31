@@ -66,7 +66,7 @@ export default function LoginPage({
       onAuthenticated(data.user, data.token);
     } catch {
       setError(
-        `Could not connect to backend (${apiBaseUrl}). Make sure it is running (cd backend && npm run dev).`
+        "Could not connect to the server. If it was asleep on the free tier, wait 30 seconds and try again."
       );
     } finally {
       setSubmitting(false);
@@ -99,31 +99,28 @@ export default function LoginPage({
             <h2 className="mt-8 text-2xl font-bold leading-snug tracking-tight">
               Plan smarter trips across India and split every rupee privately.
             </h2>
-            <p className="mt-3 text-xs leading-relaxed text-[#d7e8e3]">
-              Sign in to access your AI trip companion, 13 curated destinations
-              (including 6 Tamil Nadu gems &amp; Pondicherry), live weather,
-              maps, and member-only group expense splitting.
+            <p className="mt-2.5 text-xs leading-relaxed text-[#d7e8e3]">
+              AI itineraries, stays, maps, weather &amp; private bill splitting.
             </p>
 
             <ul className="mt-6 space-y-3 text-xs text-[#edf5f2]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c85a32]" aria-hidden="true" />
-                <span>39 verified real stays with exact addresses &amp; OSM maps</span>
+                <span>Curated stays, routes &amp; live OpenStreetMap views</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#c85a32]" aria-hidden="true" />
-                <span>Private trip groups with invite code or shareable link</span>
+                <span>Private trip groups via invite code or link</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#c85a32]" aria-hidden="true" />
-                <span>Only invited group members can see your trip &amp; bills</span>
+                <span>Only group members can see trips &amp; bills</span>
               </li>
             </ul>
           </div>
 
           <p className="mt-8 text-[11px] text-[#c7ddd7]">
-            100% free stack &bull; No credit card required &bull; Tip: open an
-            Incognito window to test two accounts side-by-side.
+            100% free &bull; No credit card required
           </p>
         </div>
 
@@ -146,7 +143,7 @@ export default function LoginPage({
             <p className="mt-1 text-xs text-[#576d67]">
               {mode === "login"
                 ? "Enter your email and password to open SSTM."
-                : "Takes 10 seconds — stored locally with hashed passwords."}
+                : "Create your free account in seconds."}
             </p>
           </div>
 
@@ -272,9 +269,8 @@ export default function LoginPage({
             </button>
           </form>
 
-          <p className="mt-5 text-center text-[10px] leading-relaxed text-[#576d67]">
-            Local demo auth secured with salted <code>scrypt</code> password
-            hashing on your Express backend. Sessions persist across restarts.
+          <p className="mt-5 text-center text-[10px] text-[#576d67]">
+            Passwords are salted &amp; hashed securely.
           </p>
         </div>
       </div>
