@@ -52,7 +52,7 @@ const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Namaste! I'm **SSTM** (*Smart Stay & Travel Mate*), your India trip companion. Use the **Quick Trip Builder** above to select your options in one click, or ask me about any destination in India!",
+    "Vanakkam! I'm **SSTM** (*Smart Stay & Travel Mate*), your India trip companion. Use the **Quick Trip Builder** above to select your options in one click, or ask me about any destination in India!",
   createdAt: "welcome",
 };
 
